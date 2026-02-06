@@ -1,0 +1,171 @@
+{% extends "layout.html" %}
+
+{% block title %}Discover - DormMate{% endblock %}
+
+{% block content %}
+<div class="discover-page">
+    <!-- Header with gradient -->
+    <div class="page-header-fancy">
+        <div class="header-content">
+            <div class="header-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
+            <div class="header-text">
+                <h1>Discover People</h1>
+                <p>Find students who match your vibe and lifestyle</p>
+            </div>
+        </div>
+        <div class="header-decoration">
+            <div class="deco-circle deco-1"></div>
+            <div class="deco-circle deco-2"></div>
+            <div class="deco-circle deco-3"></div>
+        </div>
+    </div>
+
+    <!-- Smart Filters -->
+    <div class="smart-filters">
+        <form method="GET" class="filters-form-modern">
+            <div class="filter-chips">
+                <div class="filter-chip-group">
+                    <label class="filter-chip-label">Major</label>
+                    <select name="major" class="filter-chip-select">
+                        <option value="">All Majors</option>
+                        {% for major in all_majors %}
+                        <option value="{{ major }}" {% if filters.major == major %}selected{% endif %}>{{ major }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-chip-group">
+                    <label class="filter-chip-label">Year</label>
+                    <select name="year" class="filter-chip-select">
+                        <option value="">All Years</option>
+                        <option value="Freshman" {% if filters.year == 'Freshman' %}selected{% endif %}>Freshman</option>
+                        <option value="Sophomore" {% if filters.year == 'Sophomore' %}selected{% endif %}>Sophomore</option>
+                        <option value="Junior" {% if filters.year == 'Junior' %}selected{% endif %}>Junior</option>
+                        <option value="Senior" {% if filters.year == 'Senior' %}selected{% endif %}>Senior</option>
+                    </select>
+                </div>
+                <div class="filter-chip-group">
+                    <label class="filter-chip-label">Sleep</label>
+                    <select name="sleep" class="filter-chip-select">
+                        <option value="">Any</option>
+                        <option value="Early Bird" {% if filters.sleep == 'Early Bird' %}selected{% endif %}>Early Bird</option>
+                        <option value="Normal" {% if filters.sleep == 'Normal' %}selected{% endif %}>Normal</option>
+                        <option value="Night Owl" {% if filters.sleep == 'Night Owl' %}selected{% endif %}>Night Owl</option>
+                    </select>
+                </div>
+                <div class="filter-chip-group">
+                    <label class="filter-chip-label">Hobby</label>
+                    <select name="hobby" class="filter-chip-select">
+                        <option value="">Any Hobby</option>
+                        {% for hobby in all_hobbies %}
+                        <option value="{{ hobby }}" {% if filters.hobby == hobby %}selected{% endif %}>{{ hobby }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="filter-apply-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Apply Filters
+                </button>
+                {% if filters.major or filters.year or filters.sleep or filters.hobby %}
+                <a href="{{ url_for('discover') }}" class="filter-clear-btn">Clear All</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Results -->
+    <div class="discover-results-section">
+        {% if results %}
+        <div class="results-header">
+            <span class="results-count-badge">{{ results|length }} student{% if results|length != 1 %}s{% endif %} found</span>
+            <div class="results-sort">
+                <span>Sort by:</span>
+                <select class="sort-select">
+                    <option>Best Match</option>
+                    <option>Newest</option>
+                    <option>Name A-Z</option>
+                </select>
+            </div>
+        </div>
+        <div class="discover-cards-grid">
+            {% for item in results %}
+            <article class="discover-user-card">
+                <a href="{{ url_for('view_user', user_id=item.profile.id) }}" class="card-link-overlay">
+                    <div class="user-card-header">
+                        <div class="user-avatar-wrapper">
+                            {% if item.profile.profile_photo %}
+                            <img src="{{ url_for('static', filename='uploads/' + item.profile.profile_photo) }}" alt="{{ item.profile.name }}" class="user-avatar user-avatar-img">
+                            {% else %}
+                            <div class="user-avatar">{{ item.profile.avatar if item.profile.avatar else item.profile.name[0] }}</div>
+                            {% endif %}
+                            <div class="online-indicator"></div>
+                        </div>
+                        <div class="match-badge {% if item.score >= 80 %}excellent{% elif item.score >= 60 %}good{% else %}fair{% endif %}">
+                            <span class="match-percent">{{ item.score }}%</span>
+                            <span class="match-label">match</span>
+                        </div>
+                    </div>
+                    <div class="user-card-body">
+                        <h3 class="user-name">{{ item.profile.name }}</h3>
+                        <p class="user-details">{{ item.profile.major }} • {{ item.profile.year }}</p>
+                        <p class="user-bio-preview">{{ item.profile.bio[:60] }}{% if item.profile.bio|length > 60 %}...{% endif %}</p>
+                        <div class="user-traits-preview">
+                            {% for trait in item.traits[:2] %}
+                            <span class="mini-trait"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> {{ trait }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </a>
+                <div class="user-card-actions">
+                    <button class="action-icon-btn {% if item.liked %}liked{% endif %}" onclick="toggleLike({{ item.profile.id }}, this)" title="Save">
+                        <span class="heart-icon">{% if item.liked %}<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>{% else %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>{% endif %}</span>
+                    </button>
+                    <a href="{{ url_for('chat', other_id=item.profile.id) }}" class="action-icon-btn message-icon" title="Message">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                    </a>
+                    <a href="{{ url_for('view_user', user_id=item.profile.id) }}" class="view-profile-btn">
+                        View Profile <span>→</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-results-card">
+            <div class="empty-illustration">
+                <div class="empty-circle">
+                    <span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span>
+                </div>
+            </div>
+            <h3>No students match your filters</h3>
+            <p>Try adjusting your criteria to discover more potential roommates</p>
+            <a href="{{ url_for('discover') }}" class="reset-filters-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg> Reset Filters
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function toggleLike(userId, btn) {
+    fetch('/like/' + userId, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(res => res.json())
+    .then(data => {
+        const heart = btn.querySelector('.heart-icon');
+        if (data.liked) {
+            btn.classList.add('liked');
+            heart.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>';
+            btn.style.transform = 'scale(1.2)';
+            setTimeout(() => btn.style.transform = 'scale(1)', 200);
+        } else {
+            btn.classList.remove('liked');
+            heart.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>';
+        }
+    });
+}
+</script>
+{% endblock %}

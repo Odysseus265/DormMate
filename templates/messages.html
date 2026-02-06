@@ -1,0 +1,691 @@
+{% extends "layout.html" %}
+
+{% block title %}Messages - DormMate{% endblock %}
+
+{% block content %}
+<div class="messages-page">
+    <div class="messages-container">
+        <!-- Conversations Sidebar -->
+        <aside class="conversations-sidebar">
+            <div class="sidebar-header-modern">
+                <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Messages</h2>
+                <span class="conv-count">{{ conversations|length }}</span>
+            </div>
+            
+            {% if conversations|length > 0 %}
+            <div class="conversations-list-modern">
+                {% for convo in conversations %}
+                <a href="{{ url_for('chat', other_id=convo.other_id) }}" 
+                   class="conversation-item-modern {% if convo.other_id == active_chat_id %}active{% endif %}">
+                    <div class="conv-avatar-wrapper">
+                        {% if convo.other_photo %}
+                        <img src="{{ url_for('static', filename='uploads/' + convo.other_photo) }}" alt="" class="conv-avatar conv-avatar-img">
+                        {% else %}
+                        <div class="conv-avatar">{{ convo.other_name[0] }}</div>
+                        {% endif %}
+                        {% if convo.other_online == true %}
+                        <span class="online-indicator online"></span>
+                        {% elif convo.other_online == false %}
+                        <span class="online-indicator offline"></span>
+                        {% endif %}
+                    </div>
+                    <div class="conv-details">
+                        <span class="conv-name">{{ convo.other_name }}</span>
+                        <span class="conv-preview">{{ convo.last_message[:25] }}{% if convo.last_message|length > 25 %}...{% endif %}</span>
+                    </div>
+                    {% if convo.unread > 0 %}
+                    <span class="conv-unread-badge">{{ convo.unread }}</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-conversations">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+                <p>No conversations yet</p>
+            </div>
+            {% endif %}
+        </aside>
+
+        <!-- Chat Area -->
+        <section class="chat-area">
+            {% if active_chat %}
+            <header class="chat-header-modern">
+                <a href="{{ url_for('view_user', user_id=chat_partner.id) }}" class="chat-partner-link">
+                    <div class="chat-avatar-wrapper">
+                        {% if chat_partner.profile_photo %}
+                        <img src="{{ url_for('static', filename='uploads/' + chat_partner.profile_photo) }}" alt="" class="chat-partner-avatar chat-partner-avatar-img">
+                        {% else %}
+                        <div class="chat-partner-avatar">{{ chat_partner.name[0] }}</div>
+                        {% endif %}
+                        {% if partner_online == true %}
+                        <span class="online-indicator online"></span>
+                        {% elif partner_online == false %}
+                        <span class="online-indicator offline"></span>
+                        {% endif %}
+                    </div>
+                    <div class="chat-partner-info">
+                        <h3>{{ chat_partner.name }}</h3>
+                        <span class="partner-status">
+                            {% if partner_online == true %}
+                            <span class="status-online">Online</span>
+                            {% elif partner_online == false %}
+                            Last seen {{ partner_last_seen }}
+                            {% else %}
+                            {{ chat_partner.major }} • {{ chat_partner.year }}
+                            {% endif %}
+                        </span>
+                    </div>
+                </a>
+                <div class="chat-match-badge {% if match_score >= 80 %}excellent{% elif match_score >= 60 %}good{% else %}fair{% endif %}">
+                    {{ match_score }}% Match
+                </div>
+            </header>
+
+            <div class="chat-messages-modern chat-theme-{{ current_user.chat_theme or 'default' }}" id="chatMessages">
+                {% if messages|length > 0 %}
+                {% for msg in messages %}
+                <div class="message-bubble {% if msg.sender_id == current_user_id %}sent{% else %}received{% endif %}" data-message-id="{{ msg.id }}">
+                    <!-- Reply context (if this message is a reply) -->
+                    {% if msg.reply_to_message %}
+                    <div class="reply-context" onclick="scrollToMessage('{{ msg.reply_to }}')">
+                        <div class="reply-bar"></div>
+                        <div class="reply-content">
+                            <span class="reply-author">{{ msg.reply_to_message.sender_name }}</span>
+                            <span class="reply-text">
+                                {% if msg.reply_to_message.attachment_type %}
+                                    {% if msg.reply_to_message.attachment_type == 'image' %}📷 Photo{% elif msg.reply_to_message.attachment_type == 'video' %}🎥 Video{% else %}📄 File{% endif %}
+                                {% endif %}
+                                {{ msg.reply_to_message.text[:50] }}{% if msg.reply_to_message.text|length > 50 %}...{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="bubble-content">
+                        {% if msg.attachment %}
+                        <div class="message-attachment">
+                            {% if msg.attachment_type == 'image' %}
+                            <a href="{{ url_for('static', filename='uploads/' + msg.attachment) }}" target="_blank" class="attachment-image-link">
+                                <img src="{{ url_for('static', filename='uploads/' + msg.attachment) }}" alt="Shared image" class="attachment-image">
+                            </a>
+                            {% elif msg.attachment_type == 'video' %}
+                            <video controls class="attachment-video">
+                                <source src="{{ url_for('static', filename='uploads/' + msg.attachment) }}" type="video/mp4">
+                                Your browser does not support video.
+                            </video>
+                            {% else %}
+                            <a href="{{ url_for('static', filename='uploads/' + msg.attachment) }}" target="_blank" class="attachment-file">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <span class="file-name">{{ msg.attachment_name or 'Document' }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% if msg.text %}
+                        <p>{{ msg.text }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Reactions display -->
+                    {% if msg.reactions and msg.reactions|length > 0 %}
+                    <div class="message-reactions">
+                        {% set reaction_counts = {} %}
+                        {% for r in msg.reactions %}
+                            {% if r.emoji in reaction_counts %}
+                                {% set _ = reaction_counts.update({r.emoji: reaction_counts[r.emoji] + 1}) %}
+                            {% else %}
+                                {% set _ = reaction_counts.update({r.emoji: 1}) %}
+                            {% endif %}
+                        {% endfor %}
+                        {% for emoji, count in reaction_counts.items() %}
+                        <span class="reaction-badge {% if msg.reactions|selectattr('user_id', 'equalto', current_user_id)|selectattr('emoji', 'equalto', emoji)|list|length > 0 %}user-reacted{% endif %}" onclick="toggleReaction('{{ msg.id }}', '{{ emoji }}')">
+                            {{ emoji }} {% if count > 1 %}{{ count }}{% endif %}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <span class="bubble-time">{{ msg.time }}</span>
+                    
+                    <!-- Message actions (hover) -->
+                    <div class="message-actions">
+                        <button class="msg-action-btn reaction-trigger" title="React" onclick="showReactionPicker(event, '{{ msg.id }}')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                        </button>
+                        <button class="msg-action-btn reply-btn" title="Reply" data-msg-id="{{ msg.id }}" data-msg-text="{{ msg.text[:40]|e }}" data-sender-id="{{ msg.sender_id }}" onclick="startReplyFromBtn(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 00-4-4H4"/></svg>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="chat-start-prompt">
+                    <div class="start-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg></div>
+                    <p>Start the conversation! Say hi to {{ chat_partner.name.split()[0] }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Reply preview bar -->
+            <div class="reply-preview-bar" id="replyPreviewBar" style="display: none;">
+                <div class="reply-preview-content">
+                    <div class="reply-preview-bar-accent"></div>
+                    <div class="reply-preview-info">
+                        <span class="reply-preview-label">Replying to <strong id="replyToName"></strong></span>
+                        <span class="reply-preview-text" id="replyPreviewText"></span>
+                    </div>
+                </div>
+                <button type="button" class="reply-cancel-btn" onclick="cancelReply()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <form method="post" class="chat-input-modern" enctype="multipart/form-data" id="chatForm">
+                <input type="hidden" name="recipient_id" value="{{ chat_partner.id }}">
+                <input type="hidden" name="reply_to_id" id="replyToId" value="">
+                
+                <!-- Attachment button -->
+                <label for="attachment" class="attachment-btn" title="Attach file">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
+                    </svg>
+                </label>
+                <input type="file" id="attachment" name="attachment" class="attachment-input-hidden" accept="image/*,video/*,.pdf,.doc,.docx,.txt">
+                
+                <input type="text" name="message" class="message-input" placeholder="Type a message..." autocomplete="off">
+                <button type="submit" class="send-button">
+                    <span>Send</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                    </svg>
+                </button>
+            </form>
+            
+            <!-- Attachment preview -->
+            <div class="attachment-preview" id="attachmentPreview" style="display: none;">
+                <div class="preview-content">
+                    <span class="preview-icon"></span>
+                    <span class="preview-name" id="previewName"></span>
+                    <button type="button" class="preview-remove" onclick="removeAttachment()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-chat-selected-modern">
+                <div class="no-chat-illustration">
+                    <div class="nc-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+                    <div class="nc-circles">
+                        <div class="nc-c nc-c1"></div>
+                        <div class="nc-c nc-c2"></div>
+                    </div>
+                </div>
+                <h3>Select a conversation</h3>
+                <p>Choose someone from the sidebar to start chatting, or find new matches!</p>
+                <a href="{{ url_for('match') }}" class="find-matches-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Find Matches
+                </a>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+<script>
+// Auto-scroll to bottom of chat
+const chatMessages = document.getElementById('chatMessages');
+if (chatMessages) {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Chat partner ID and current user ID
+const chatPartnerId = {{ chat_partner.id if chat_partner else 'null' }};
+const currentUserId = {{ current_user_id }};
+const chatPartnerName = '{{ chat_partner.name.split()[0] if chat_partner else "them" }}';
+let lastMessageId = '';
+let isPolling = true;
+
+// Get the last message ID from existing messages
+function getLastMessageId() {
+    const messages = document.querySelectorAll('.message-bubble[data-message-id]');
+    if (messages.length > 0) {
+        return messages[messages.length - 1].dataset.messageId;
+    }
+    return '';
+}
+
+// Initialize last message ID
+lastMessageId = getLastMessageId();
+
+// Attachment preview functionality
+const attachmentInput = document.getElementById('attachment');
+const attachmentPreview = document.getElementById('attachmentPreview');
+const previewName = document.getElementById('previewName');
+
+if (attachmentInput) {
+    attachmentInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            const file = this.files[0];
+            const maxSize = 25 * 1024 * 1024; // 25MB
+            
+            if (file.size > maxSize) {
+                alert('File is too large. Maximum size is 25MB.');
+                this.value = '';
+                return;
+            }
+            
+            previewName.textContent = file.name;
+            attachmentPreview.style.display = 'flex';
+        }
+    });
+}
+
+function removeAttachment() {
+    if (attachmentInput) {
+        attachmentInput.value = '';
+    }
+    if (attachmentPreview) {
+        attachmentPreview.style.display = 'none';
+    }
+}
+
+// Create message HTML
+function createMessageHTML(msg, isSent) {
+    const bubbleClass = isSent ? 'sent' : 'received';
+    let html = `<div class="message-bubble ${bubbleClass} new-message" data-message-id="${msg.id}">`;
+    
+    // Reply context
+    if (msg.reply_to_message) {
+        html += `
+            <div class="reply-context" onclick="scrollToMessage('${msg.reply_to}')">
+                <div class="reply-bar"></div>
+                <div class="reply-content">
+                    <span class="reply-author">${msg.reply_to_message.sender_name}</span>
+                    <span class="reply-text">
+                        ${msg.reply_to_message.attachment_type ? (msg.reply_to_message.attachment_type === 'image' ? '📷 Photo' : msg.reply_to_message.attachment_type === 'video' ? '🎥 Video' : '📄 File') : ''}
+                        ${(msg.reply_to_message.text || '').substring(0, 50)}${msg.reply_to_message.text && msg.reply_to_message.text.length > 50 ? '...' : ''}
+                    </span>
+                </div>
+            </div>`;
+    }
+    
+    html += '<div class="bubble-content">';
+    
+    // Attachment
+    if (msg.attachment) {
+        html += '<div class="message-attachment">';
+        if (msg.attachment_type === 'image') {
+            html += `<a href="/static/uploads/${msg.attachment}" target="_blank" class="attachment-image-link">
+                <img src="/static/uploads/${msg.attachment}" alt="Shared image" class="attachment-image">
+            </a>`;
+        } else if (msg.attachment_type === 'video') {
+            html += `<video controls class="attachment-video">
+                <source src="/static/uploads/${msg.attachment}" type="video/mp4">
+            </video>`;
+        } else {
+            html += `<a href="/static/uploads/${msg.attachment}" target="_blank" class="attachment-file">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span class="file-name">${msg.attachment_name || 'Document'}</span>
+            </a>`;
+        }
+        html += '</div>';
+    }
+    
+    // Text
+    if (msg.text) {
+        html += `<p>${escapeHtml(msg.text)}</p>`;
+    }
+    
+    html += '</div>';
+    html += `<span class="bubble-time">${msg.time}</span>`;
+    
+    // Message actions
+    html += `
+        <div class="message-actions">
+            <button class="msg-action-btn reaction-trigger" title="React" onclick="showReactionPicker(event, '${msg.id}')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
+            <button class="msg-action-btn reply-btn" title="Reply" data-msg-id="${msg.id}" data-msg-text="${escapeHtml(msg.text || '').substring(0, 40)}" data-sender-id="${msg.sender_id}" onclick="startReplyFromBtn(this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 00-4-4H4"/></svg>
+            </button>
+        </div>`;
+    
+    html += '</div>';
+    return html;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Send message via AJAX
+const chatForm = document.getElementById('chatForm');
+if (chatForm) {
+    chatForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const messageInput = this.querySelector('.message-input');
+        const messageText = messageInput.value.trim();
+        const attachment = attachmentInput ? attachmentInput.files[0] : null;
+        const replyToId = document.getElementById('replyToId').value;
+        
+        if (!messageText && !attachment) return;
+        
+        // Disable send button
+        const sendBtn = this.querySelector('.send-button');
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<span>Sending...</span>';
+        
+        try {
+            const formData = new FormData();
+            formData.append('message', messageText);
+            formData.append('recipient_id', chatPartnerId);
+            if (attachment) {
+                formData.append('attachment', attachment);
+            }
+            if (replyToId) {
+                formData.append('reply_to_id', replyToId);
+            }
+            
+            const response = await fetch(`/chat/${chatPartnerId}`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                // Add message to chat
+                const msg = data.message;
+                msg.reply_to_message = null;
+                
+                // If replying, fetch reply context
+                if (replyToId) {
+                    const replyMsg = document.querySelector(`[data-message-id="${replyToId}"]`);
+                    if (replyMsg) {
+                        const replyText = replyMsg.querySelector('.bubble-content p');
+                        msg.reply_to = replyToId;
+                        msg.reply_to_message = {
+                            text: replyText ? replyText.textContent : '',
+                            sender_name: replyMsg.classList.contains('sent') ? 'yourself' : chatPartnerName,
+                            attachment_type: null
+                        };
+                    }
+                }
+                
+                const messageHTML = createMessageHTML(msg, true);
+                
+                // Remove "start conversation" prompt if exists
+                const startPrompt = chatMessages.querySelector('.chat-start-prompt');
+                if (startPrompt) startPrompt.remove();
+                
+                chatMessages.insertAdjacentHTML('beforeend', messageHTML);
+                
+                // Scroll to bottom with smooth animation
+                chatMessages.scrollTo({
+                    top: chatMessages.scrollHeight,
+                    behavior: 'smooth'
+                });
+                
+                // Update last message ID
+                lastMessageId = msg.id;
+                
+                // Clear input
+                messageInput.value = '';
+                removeAttachment();
+                cancelReply();
+                
+                // Play send sound (optional)
+                // playSound('send');
+            }
+        } catch (error) {
+            console.error('Error sending message:', error);
+            alert('Failed to send message. Please try again.');
+        } finally {
+            // Re-enable send button
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<span>Send</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+        }
+    });
+}
+
+// Poll for new messages
+async function pollMessages() {
+    if (!chatPartnerId || !isPolling) return;
+    
+    try {
+        const response = await fetch(`/api/messages/${chatPartnerId}?last_id=${lastMessageId}`);
+        const data = await response.json();
+        
+        if (data.success && data.messages.length > 0) {
+            let hasNewMessages = false;
+            
+            data.messages.forEach(msg => {
+                // Check if message already exists
+                if (!document.querySelector(`[data-message-id="${msg.id}"]`)) {
+                    const isSent = msg.sender_id === currentUserId;
+                    const messageHTML = createMessageHTML(msg, isSent);
+                    
+                    // Remove "start conversation" prompt if exists
+                    const startPrompt = chatMessages.querySelector('.chat-start-prompt');
+                    if (startPrompt) startPrompt.remove();
+                    
+                    chatMessages.insertAdjacentHTML('beforeend', messageHTML);
+                    hasNewMessages = true;
+                    lastMessageId = msg.id;
+                }
+            });
+            
+            if (hasNewMessages) {
+                // Auto-scroll if user is near bottom
+                const isNearBottom = chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 100;
+                if (isNearBottom) {
+                    chatMessages.scrollTo({
+                        top: chatMessages.scrollHeight,
+                        behavior: 'smooth'
+                    });
+                }
+                
+                // Play notification sound for received messages (optional)
+                // playSound('receive');
+            }
+        }
+    } catch (error) {
+        console.error('Error polling messages:', error);
+    }
+    
+    // Poll again after 2 seconds
+    setTimeout(pollMessages, 2000);
+}
+
+// Start polling if in active chat
+if (chatPartnerId && chatMessages) {
+    setTimeout(pollMessages, 2000);
+}
+
+// Stop polling when page is hidden, resume when visible
+document.addEventListener('visibilitychange', function() {
+    isPolling = !document.hidden;
+    if (isPolling && chatPartnerId) {
+        pollMessages();
+    }
+});
+
+// Reaction Picker functionality
+let activeReactionPicker = null;
+const reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+
+function showReactionPicker(event, messageId) {
+    event.stopPropagation();
+    
+    // Close any existing picker
+    if (activeReactionPicker) {
+        activeReactionPicker.remove();
+        activeReactionPicker = null;
+    }
+    
+    // Create picker
+    const picker = document.createElement('div');
+    picker.className = 'reaction-picker';
+    picker.innerHTML = reactionEmojis.map(emoji => 
+        `<button class="reaction-option" onclick="toggleReaction('${messageId}', '${emoji}')">${emoji}</button>`
+    ).join('');
+    
+    // Position the picker
+    const button = event.currentTarget;
+    const bubble = button.closest('.message-bubble');
+    const isSent = bubble.classList.contains('sent');
+    
+    picker.style.position = 'absolute';
+    picker.style.bottom = '100%';
+    picker.style.marginBottom = '8px';
+    
+    if (isSent) {
+        picker.style.right = '0';
+    } else {
+        picker.style.left = '0';
+    }
+    
+    bubble.style.position = 'relative';
+    bubble.appendChild(picker);
+    activeReactionPicker = picker;
+    
+    // Close picker when clicking outside
+    setTimeout(() => {
+        document.addEventListener('click', closeReactionPicker);
+    }, 10);
+}
+
+function closeReactionPicker(e) {
+    if (activeReactionPicker && !activeReactionPicker.contains(e.target)) {
+        activeReactionPicker.remove();
+        activeReactionPicker = null;
+        document.removeEventListener('click', closeReactionPicker);
+    }
+}
+
+function toggleReaction(messageId, emoji) {
+    fetch('/api/message/react', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message_id: messageId,
+            emoji: emoji
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update reaction display without reload
+            const msgBubble = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (msgBubble) {
+                updateReactionDisplay(msgBubble, data.reactions);
+            }
+        }
+    })
+    .catch(err => console.error('Error:', err));
+    
+    // Close picker
+    if (activeReactionPicker) {
+        activeReactionPicker.remove();
+        activeReactionPicker = null;
+    }
+}
+
+function updateReactionDisplay(msgBubble, reactions) {
+    // Remove existing reactions
+    let reactionsDiv = msgBubble.querySelector('.message-reactions');
+    if (!reactionsDiv) {
+        reactionsDiv = document.createElement('div');
+        reactionsDiv.className = 'message-reactions';
+        const bubbleTime = msgBubble.querySelector('.bubble-time');
+        msgBubble.insertBefore(reactionsDiv, bubbleTime);
+    }
+    
+    if (!reactions || reactions.length === 0) {
+        reactionsDiv.remove();
+        return;
+    }
+    
+    // Count reactions
+    const counts = {};
+    const userReacted = {};
+    reactions.forEach(r => {
+        counts[r.emoji] = (counts[r.emoji] || 0) + 1;
+        if (r.user_id === currentUserId) {
+            userReacted[r.emoji] = true;
+        }
+    });
+    
+    // Build HTML
+    let html = '';
+    for (const [emoji, count] of Object.entries(counts)) {
+        const userClass = userReacted[emoji] ? 'user-reacted' : '';
+        html += `<span class="reaction-badge ${userClass}" onclick="toggleReaction('${msgBubble.dataset.messageId}', '${emoji}')">${emoji} ${count > 1 ? count : ''}</span>`;
+    }
+    reactionsDiv.innerHTML = html;
+}
+
+// Reply functionality
+let replyingToId = null;
+
+function startReplyFromBtn(btn) {
+    const messageId = btn.dataset.msgId;
+    const messageText = btn.dataset.msgText;
+    const senderId = parseInt(btn.dataset.senderId);
+    startReply(messageId, messageText, senderId);
+}
+
+function startReply(messageId, messageText, senderId) {
+    replyingToId = messageId;
+    document.getElementById('replyToId').value = messageId;
+    
+    // Get sender name
+    const senderName = senderId === currentUserId ? 'yourself' : chatPartnerName;
+    document.getElementById('replyToName').textContent = senderName;
+    
+    // Truncate and display preview
+    let preview = messageText || '📎 Attachment';
+    if (preview.length > 40) preview = preview.substring(0, 40) + '...';
+    document.getElementById('replyPreviewText').textContent = preview;
+    
+    document.getElementById('replyPreviewBar').style.display = 'flex';
+    document.querySelector('.message-input').focus();
+}
+
+function cancelReply() {
+    replyingToId = null;
+    document.getElementById('replyToId').value = '';
+    document.getElementById('replyPreviewBar').style.display = 'none';
+}
+
+function scrollToMessage(messageId) {
+    const message = document.querySelector(`[data-message-id="${messageId}"]`);
+    if (message) {
+        message.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        message.classList.add('highlight-message');
+        setTimeout(() => {
+            message.classList.remove('highlight-message');
+        }, 2000);
+    }
+}
+
+// Enter key to send (Shift+Enter for new line)
+const messageInput = document.querySelector('.message-input');
+if (messageInput) {
+    messageInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+}
+</script>
+{% endblock %}

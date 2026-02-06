@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block title %}My Listings - DormMate{% endblock %}
+
+{% block content %}
+<div class="my-listings-page">
+    <div class="page-header-fancy">
+        <div class="header-content">
+            <div class="header-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <div class="header-text">
+                <h1>My Listings</h1>
+                <p>Manage your property listings</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="my-listings-actions">
+        <a href="{{ url_for('create_listing_page') }}" class="primary-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Create New Listing</a>
+        <a href="{{ url_for('listings_page') }}" class="ghost-btn">Browse All Listings</a>
+    </div>
+
+    {% if listings %}
+    <div class="my-listings-grid">
+        {% for listing in listings %}
+        <div class="my-listing-card">
+            <div class="mlc-header">
+                <div class="listing-type-badge {{ listing.type }}">
+                    {% if listing.type == 'dorm' %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>{% elif listing.type == 'apartment' %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>{% elif listing.type == 'house' %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>{% elif listing.type == 'hotel' %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2z"/><path d="M8 6h8"/><path d="M8 10h8"/><path d="M8 14h8"/><path d="M8 18h8"/></svg>{% else %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 012 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>{% endif %}
+                    {{ listing.type|capitalize }}
+                </div>
+                <span class="listing-status {{ listing.status }}">{{ listing.status|capitalize }}</span>
+            </div>
+            <div class="mlc-body">
+                <h3>{{ listing.name }}</h3>
+                <p class="mlc-location"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> {{ listing.city }}, {{ listing.state }}</p>
+                <p class="mlc-rooms"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4v16"/><path d="M22 4v16"/><path d="M2 8h20"/><path d="M2 16h20"/><path d="M6 8v8"/><path d="M18 8v8"/></svg> {{ listing.rooms_available }} room{% if listing.rooms_available != 1 %}s{% endif %}</p>
+                {% if listing.price_range %}
+                <p class="mlc-price"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg> {{ listing.price_range }}</p>
+                {% endif %}
+            </div>
+            <div class="mlc-footer">
+                <a href="{{ url_for('view_listing', listing_id=listing.id) }}" class="mlc-btn view"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View</a>
+                <form action="{{ url_for('delete_listing', listing_id=listing.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this listing?');">
+                    <button type="submit" class="mlc-btn delete"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg> Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-results-card">
+        <div class="empty-circle"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        <h3>No listings yet</h3>
+        <p>Create your first property listing to help students find housing!</p>
+        <a href="{{ url_for('create_listing_page') }}" class="primary-btn">Create Listing</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

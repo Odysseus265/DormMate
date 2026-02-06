@@ -1,0 +1,178 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="auth-layout auth-layout-wide">
+    <div class="auth-panel auth-panel-wide auth-card-premium">
+        <div class="auth-header-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+        </div>
+        <h2 class="panel-title">Edit Profile</h2>
+        <p class="auth-intro">Update your information to get better matches.</p>
+
+        {% if error %}
+            <div class="error-banner">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" class="auth-form" enctype="multipart/form-data">
+            <!-- Profile Photo Section -->
+            <div class="photo-upload-section">
+                <div class="current-photo-preview">
+                    {% if current_user.profile_photo %}
+                    <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}" alt="Profile photo" class="photo-preview-img" id="photoPreview">
+                    {% else %}
+                    <div class="photo-preview-placeholder" id="photoPlaceholder">{{ current_user.name[0] }}</div>
+                    <img src="" alt="Profile photo" class="photo-preview-img" id="photoPreview" style="display: none;">
+                    {% endif %}
+                </div>
+                <div class="photo-upload-controls">
+                    <label class="photo-upload-label">Profile Photo</label>
+                    <p class="photo-upload-hint">Upload a photo to personalize your profile. Max 5MB.</p>
+                    <label for="profile_photo" class="photo-upload-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Choose Photo
+                    </label>
+                    <input type="file" id="profile_photo" name="profile_photo" accept="image/*" class="photo-input-hidden" onchange="previewPhoto(this)">
+                    <span class="photo-filename" id="photoFilename"></span>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-column">
+                    <div class="form-section-mini">
+                        <h3 class="form-section-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            Basic Info
+                        </h3>
+                        
+                        <div class="input-group">
+                            <label class="field-label" for="name">Full Name</label>
+                            <input id="name" name="name" type="text" class="text-input" value="{{ current_user.name }}" required />
+                        </div>
+
+                        <div class="input-group">
+                            <label class="field-label" for="major">Major</label>
+                            <input id="major" name="major" type="text" class="text-input" value="{{ current_user.major }}" required />
+                        </div>
+
+                        <div class="input-group">
+                            <label class="field-label" for="year">Year</label>
+                            <select id="year" name="year" class="select-input" required>
+                                {% for yr in ["Freshman", "Sophomore", "Junior", "Senior", "Graduate"] %}
+                                <option value="{{ yr }}" {% if current_user.year == yr %}selected{% endif %}>{{ yr }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="field-label" for="bio">Short Bio</label>
+                            <textarea id="bio" name="bio" class="text-input textarea-input" rows="3">{{ current_user.bio or "" }}</textarea>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="field-label" for="sleep_schedule">Sleep Schedule</label>
+                            <select id="sleep_schedule" name="sleep_schedule" class="select-input">
+                                {% for sched in ["Normal", "Early Bird", "Night Owl", "Varies"] %}
+                                <option value="{{ sched }}" {% if current_user.sleep_schedule == sched %}selected{% endif %}>{{ sched }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-column">
+                    <div class="form-section-mini">
+                        <h3 class="form-section-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            Living Preferences
+                        </h3>
+
+                        <div class="input-group">
+                            <label class="field-label">Cleanliness (1 = messy, 5 = spotless)</label>
+                            <div class="rating-row">
+                                {% for i in range(1, 6) %}
+                                <label class="rating-option">
+                                    <input type="radio" name="cleanliness" value="{{ i }}" {% if (current_user.cleanliness or 3) == i %}checked{% endif %} />
+                                    <span>{{ i }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="field-label">Noise Tolerance (1 = quiet, 5 = loud is fine)</label>
+                            <div class="rating-row">
+                                {% for i in range(1, 6) %}
+                                <label class="rating-option">
+                                    <input type="radio" name="noise_tolerance" value="{{ i }}" {% if (current_user.noise_tolerance or 3) == i %}checked{% endif %} />
+                                    <span>{{ i }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="field-label">Hobbies</label>
+                            <div class="checkbox-grid">
+                                {% for hobby in ["Gaming", "Music", "Fitness", "Reading", "Cooking", "Art", "Programming", "Anime", "Sports", "Photography", "Hiking", "Movies"] %}
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="hobbies" value="{{ hobby }}" {% if hobby in (current_user.hobbies or []) %}checked{% endif %} />
+                                    <span>{{ hobby }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="field-label">Looking For</label>
+                            <div class="checkbox-grid">
+                                {% for goal in ["Roommate", "Study Partner", "Gaming Buddy", "Gym Partner", "Language Exchange", "Carpooling"] %}
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="looking_for" value="{{ goal }}" {% if goal in (current_user.looking_for or []) %}checked{% endif %} />
+                                    <span>{{ goal }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-btn">Save Changes</button>
+                <a href="{{ url_for('profile') }}" class="ghost-btn">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+function previewPhoto(input) {
+    const preview = document.getElementById('photoPreview');
+    const placeholder = document.getElementById('photoPlaceholder');
+    const filename = document.getElementById('photoFilename');
+    
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        
+        // Check file size (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File is too large. Maximum size is 5MB.');
+            input.value = '';
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+        filename.textContent = file.name;
+    }
+}
+</script>
+{% endblock %}

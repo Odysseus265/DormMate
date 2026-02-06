@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="DormMate" />
+    <meta name="application-name" content="DormMate" />
+    <meta name="theme-color" content="#ff385c" />
+    <meta name="msapplication-TileColor" content="#ff385c" />
+    <meta name="msapplication-tap-highlight" content="no" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="description" content="Find your perfect roommate with smart compatibility matching. DormMate - Student Roommate Matching Platform." />
+    
+    <title>DormMate – Student Roommate Matching</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+    
+    <!-- Favicons & Touch Icons -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/icon.svg') }}" />
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon.svg') }}" />
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ url_for('static', filename='icons/icon.svg') }}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icons/icon.svg') }}" />
+    <link rel="apple-touch-icon" sizes="167x167" href="{{ url_for('static', filename='icons/icon.svg') }}" />
+    
+    <!-- Splash Screens for iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='icons/icon.svg') }}" />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    
+    <!-- Instant page preloading - makes navigation feel instant -->
+    <script src="https://instant.page/5.2.0" type="module" integrity="sha384-jnZyxPjiipYXnSU0ber8UYLw/B4CU4eB3pvnSljk1LxZS5w5w6zxeBrQK8Opi3IQ"></script>
+    
+    <!-- Page transition styles -->
+    <style>
+        /* Smooth page transitions */
+        .page-main {
+            animation: pageIn 0.2s ease-out;
+        }
+        @keyframes pageIn {
+            from { opacity: 0.7; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Loading indicator */
+        .page-loading-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), #ff6b8a);
+            z-index: 9999;
+            transition: width 0.2s ease;
+            box-shadow: 0 0 10px var(--accent);
+        }
+        .page-loading-bar.loading {
+            width: 70%;
+            transition: width 0.8s ease-out;
+        }
+        .page-loading-bar.complete {
+            width: 100%;
+            transition: width 0.1s ease-out;
+            opacity: 0;
+        }
+        
+        /* Prefetch indicator (subtle) */
+        a[data-instant-state="prefetching"] {
+            position: relative;
+        }
+        
+        /* Faster hover feedback on nav */
+        .nav-pill, .nav-dropdown-item, .card, .btn {
+            transition: all 0.15s ease !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="top-bar">
+            <div class="logo-mark" aria-hidden="true"></div>
+            <div class="top-titles">
+                <h1 class="app-title">DormMate</h1>
+                <p class="app-subtitle">Student roommate matching platform</p>
+            </div>
+            <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">
+                <span class="nav-toggle-bar"></span>
+            </button>
+            <nav id="primary-nav" class="site-nav" inert>
+                <!-- Home Link -->
+                <a href="{{ url_for('home') }}" class="nav-pill{% if active_page == 'home' %} is-active{% endif %}">
+                    <span class="nav-text">Home</span>
+                </a>
+
+                {% if current_user and not current_user.is_admin %}
+                <!-- Explore Dropdown -->
+                <div class="nav-dropdown">
+                    <button class="nav-pill nav-dropdown-trigger{% if active_page in ['discover', 'find', 'listings'] %} is-active{% endif %}" type="button">
+                        <span class="nav-text">Explore</span>
+                        <span class="nav-chevron">▾</span>
+                    </button>
+                    <div class="nav-dropdown-menu">
+                        <a href="{{ url_for('discover') }}" class="nav-dropdown-item{% if active_page == 'discover' %} is-active{% endif %}">
+                            <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16.24 7.76l-5.66 2.83-2.83 5.66 5.66-2.83z"/></svg></span>
+                            <span class="dropdown-label">Discover</span>
+                            <span class="dropdown-desc">Find compatible roommates</span>
+                        </a>
+                        <a href="{{ url_for('find_roommates_by_location') }}" class="nav-dropdown-item{% if active_page == 'find' %} is-active{% endif %}">
+                            <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                            <span class="dropdown-label">Find by Location</span>
+                            <span class="dropdown-desc">Search roommates nearby</span>
+                        </a>
+                        <a href="{{ url_for('listings_page') }}" class="nav-dropdown-item{% if active_page == 'listings' %} is-active{% endif %}">
+                            <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+                            <span class="dropdown-label">Listings</span>
+                            <span class="dropdown-desc">Browse available spaces</span>
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Listings for non-logged in users -->
+                <a href="{{ url_for('listings_page') }}" class="nav-pill{% if active_page == 'listings' %} is-active{% endif %}">
+                    <span class="nav-text">Listings</span>
+                </a>
+                {% endif %}
+
+                <!-- Messages Link with notification badge -->
+                <a href="{{ url_for('messages') }}" class="nav-pill nav-pill-with-badge{% if active_page == 'messages' %} is-active{% endif %}">
+                    <span class="nav-text">Messages</span>
+                    {% if unread_message_count and unread_message_count > 0 %}
+                    <span class="nav-badge">{{ unread_message_count if unread_message_count < 100 else '99+' }}</span>
+                    {% endif %}
+                </a>
+
+                {% if current_user and current_user.is_admin %}
+                    <!-- Admin Dropdown -->
+                    <div class="nav-dropdown">
+                        <button class="nav-pill nav-dropdown-trigger nav-admin{% if active_page == 'admin' %} is-active{% endif %}" type="button">
+                            <span class="nav-text">Admin</span>
+                            <span class="nav-chevron">▾</span>
+                        </button>
+                        <div class="nav-dropdown-menu">
+                            <a href="{{ url_for('admin_dashboard') }}" class="nav-dropdown-item{% if active_page == 'admin' %} is-active{% endif %}">
+                                <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+                                <span class="dropdown-label">Dashboard</span>
+                                <span class="dropdown-desc">Admin controls</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('logout') }}" class="nav-dropdown-item nav-logout">
+                                <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+                                <span class="dropdown-label">Logout</span>
+                                <span class="dropdown-desc">Sign out of your account</span>
+                            </a>
+                        </div>
+                    </div>
+                {% elif current_user %}
+                    <!-- Notifications -->
+                    <a href="{{ url_for('notifications_page') }}" class="nav-pill nav-notif{% if active_page == 'notifications' %} is-active{% endif %}" title="Notifications">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                    </a>
+                    <!-- Profile Dropdown -->
+                    <div class="nav-dropdown">
+                        <button class="nav-pill nav-dropdown-trigger nav-profile-btn{% if active_page == 'profile' %} is-active{% endif %}" type="button">
+                            {% if current_user.profile_photo %}
+                            <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}" alt="" class="nav-avatar-img">
+                            {% else %}
+                            <span class="nav-avatar-circle">{{ current_user.name[0] }}</span>
+                            {% endif %}
+                            <span class="nav-text">{{ current_user.name.split()[0] }}</span>
+                            <span class="nav-chevron">▾</span>
+                        </button>
+                        <div class="nav-dropdown-menu nav-dropdown-right">
+                            <div class="dropdown-header">
+                                {% if current_user.profile_photo %}
+                                <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}" alt="" class="dropdown-avatar-img">
+                                {% else %}
+                                <span class="dropdown-avatar">{{ current_user.name[0] }}</span>
+                                {% endif %}
+                                <div class="dropdown-user-info">
+                                    <span class="dropdown-user-name">{{ current_user.name }}</span>
+                                    <span class="dropdown-user-email">{{ current_user.email }}</span>
+                                </div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('profile') }}" class="nav-dropdown-item{% if active_page == 'profile' %} is-active{% endif %}">
+                                <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                                <span class="dropdown-label">My Profile</span>
+                                <span class="dropdown-desc">View and edit your profile</span>
+                            </a>
+                            <a href="{{ url_for('settings') }}" class="nav-dropdown-item{% if active_page == 'settings' %} is-active{% endif %}">
+                                <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>
+                                <span class="dropdown-label">Settings</span>
+                                <span class="dropdown-desc">Account preferences</span>
+                            </a>
+                            <a href="{{ url_for('my_listings') }}" class="nav-dropdown-item{% if active_page == 'my_listings' %} is-active{% endif %}">
+                                <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg></span>
+                                <span class="dropdown-label">My Listings</span>
+                                <span class="dropdown-desc">Manage your listings</span>
+                            </a>
+                            <a href="{{ url_for('saved_profiles') }}" class="nav-dropdown-item{% if active_page == 'saved' %} is-active{% endif %}">
+                                <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></span>
+                                <span class="dropdown-label">Saved</span>
+                                <span class="dropdown-desc">Your saved profiles</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('logout') }}" class="nav-dropdown-item nav-logout">
+                                <span class="dropdown-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+                                <span class="dropdown-label">Logout</span>
+                                <span class="dropdown-desc">Sign out of your account</span>
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="nav-auth-group">
+                        <a href="{{ url_for('login') }}" class="nav-pill nav-login{% if active_page == 'login' %} is-active{% endif %}">
+                            <span class="nav-text">Log in</span>
+                        </a>
+                        <a href="{{ url_for('signup') }}" class="nav-pill nav-signup">
+                            <span class="nav-text">Sign up</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </nav>
+        </header>
+
+        <main class="page-main">
+            {% if current_user and current_user._admin_testing %}
+            <div class="admin-testing-float">
+                <span class="atf-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></span>
+                <span class="atf-text">Testing as <strong>{{ current_user.name }}</strong></span>
+                <form action="{{ url_for('admin_stop_impersonate') }}" method="POST" class="atf-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="atf-exit"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Exit</button>
+                </form>
+            </div>
+            {% endif %}
+            
+            {# Error page display #}
+            {% if error_code %}
+            <div class="error-page">
+                <div class="error-content">
+                    <h1 class="error-code">{{ error_code }}</h1>
+                    <p class="error-message">{{ error_message }}</p>
+                    <a href="{{ url_for('home') }}" class="error-home-link">Return to Home</a>
+                </div>
+            </div>
+            {% else %}
+            {% block content %}{% endblock %}
+            {% endif %}
+        </main>
+
+        <footer class="footer-bar">
+            <span>© 2026 DormMate. All rights reserved.</span>
+            <span><a href="{{ url_for('privacy_page') }}" style="color: var(--accent); text-decoration: none;">Privacy</a> · <a href="{{ url_for('terms_page') }}" style="color: var(--accent); text-decoration: none;">Terms</a> · <a href="{{ url_for('contact_page') }}" style="color: var(--accent); text-decoration: none;">Contact</a></span>
+        </footer>
+    </div>
+    <script>
+        (function () {
+            const toggle = document.querySelector('.nav-toggle');
+            const nav = document.getElementById('primary-nav');
+            if (!toggle || !nav) return;
+
+            function setOpen(open) {
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) {
+                    nav.classList.add('nav-open');
+                    nav.removeAttribute('inert');
+                } else {
+                    nav.classList.remove('nav-open');
+                    nav.setAttribute('inert', '');
+                }
+            }
+
+            function syncToViewport() {
+                const mobile = window.matchMedia('(max-width: 640px)').matches;
+                if (mobile) {
+                    setOpen(false);
+                } else {
+                    setOpen(true);
+                }
+            }
+
+            toggle.addEventListener('click', function () {
+                const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+                setOpen(!isOpen);
+            });
+
+            window.addEventListener('resize', syncToViewport);
+            syncToViewport();
+
+            // Dropdown menu handling
+            const dropdowns = document.querySelectorAll('.nav-dropdown');
+            dropdowns.forEach(dropdown => {
+                const trigger = dropdown.querySelector('.nav-dropdown-trigger');
+                const menu = dropdown.querySelector('.nav-dropdown-menu');
+                
+                if (!trigger || !menu) return;
+
+                trigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = dropdown.classList.contains('is-open');
+                    
+                    // Close all other dropdowns
+                    dropdowns.forEach(d => d.classList.remove('is-open'));
+                    
+                    // Toggle current
+                    if (!isOpen) {
+                        dropdown.classList.add('is-open');
+                    }
+                });
+            });
+
+            // Close dropdowns when clicking outside (only on left click)
+            document.addEventListener('click', (e) => {
+                // Only close on left click (button 0), not right click
+                if (e.button !== 0) return;
+                dropdowns.forEach(d => d.classList.remove('is-open'));
+            });
+
+            // Close dropdowns on right click too, but don't interfere with context menu
+            document.addEventListener('contextmenu', () => {
+                dropdowns.forEach(d => d.classList.remove('is-open'));
+            });
+
+            // Prevent menu clicks from closing dropdown
+            document.querySelectorAll('.nav-dropdown-menu').forEach(menu => {
+                menu.addEventListener('click', (e) => {
+                    // Allow links to work but don't stop propagation for non-links
+                    if (e.target.closest('a')) return;
+                    e.stopPropagation();
+                });
+            });
+        })();
+        
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/sw.js', { updateViaCache: 'none' })
+                    .then((registration) => {
+                        console.log('DormMate SW registered:', registration.scope);
+                        
+                        // Check for updates on page load
+                        registration.update();
+                        
+                        // If there's a waiting SW, skip waiting
+                        if (registration.waiting) {
+                            registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                        
+                        // Listen for new SW becoming available
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // New SW available, activate it immediately
+                                    newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                }
+                            });
+                        });
+                    })
+                    .catch((error) => {
+                        console.log('DormMate SW registration failed:', error);
+                    });
+                
+                // Refresh when new SW takes over
+                let refreshing = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (!refreshing) {
+                        refreshing = true;
+                        window.location.reload();
+                    }
+                });
+            });
+        }
+        
+        // Handle iOS standalone mode
+        if (window.navigator.standalone === true) {
+            document.body.classList.add('ios-standalone');
+        }
+        
+        // Allow normal page refresh on mobile
+        // (Removed pull-to-refresh prevention that was causing issues)
+        
+        // Handle back button for Android PWA
+        window.addEventListener('popstate', function(e) {
+            // Allow normal navigation
+        });
+        
+        // Online/Offline status indicator
+        function updateOnlineStatus() {
+            const isOnline = navigator.onLine;
+            document.body.classList.toggle('is-offline', !isOnline);
+            
+            // Show/hide offline banner
+            let offlineBanner = document.querySelector('.offline-banner');
+            if (!isOnline) {
+                if (!offlineBanner) {
+                    offlineBanner = document.createElement('div');
+                    offlineBanner.className = 'offline-banner';
+                    offlineBanner.innerHTML = '<span class="offline-icon">📡</span> You\'re offline. Some features may be unavailable.';
+                    document.body.insertBefore(offlineBanner, document.body.firstChild);
+                }
+                offlineBanner.style.display = 'flex';
+            } else if (offlineBanner) {
+                offlineBanner.style.display = 'none';
+            }
+        }
+        
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus();
+        
+        // ===== FAST PAGE NAVIGATION =====
+        // Loading bar for visual feedback
+        const loadingBar = document.createElement('div');
+        loadingBar.className = 'page-loading-bar';
+        document.body.prepend(loadingBar);
+        
+        // Show loading bar when navigating
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            
+            const href = link.getAttribute('href');
+            // Only for internal navigation links
+            if (href && href.startsWith('/') && !href.startsWith('//') && !link.hasAttribute('download')) {
+                loadingBar.classList.remove('complete');
+                loadingBar.classList.add('loading');
+            }
+        });
+        
+        // Hide loading bar when page loads
+        window.addEventListener('load', () => {
+            loadingBar.classList.remove('loading');
+            loadingBar.classList.add('complete');
+            setTimeout(() => {
+                loadingBar.style.width = '0';
+                loadingBar.classList.remove('complete');
+            }, 200);
+        });
+        
+        // Prefetch visible links for even faster navigation
+        if ('IntersectionObserver' in window) {
+            const linkObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const link = entry.target;
+                        const href = link.getAttribute('href');
+                        if (href && href.startsWith('/') && !document.querySelector(`link[href="${href}"]`)) {
+                            const prefetch = document.createElement('link');
+                            prefetch.rel = 'prefetch';
+                            prefetch.href = href;
+                            document.head.appendChild(prefetch);
+                        }
+                        linkObserver.unobserve(link);
+                    }
+                });
+            }, { rootMargin: '50px' });
+            
+            // Observe navigation links
+            document.querySelectorAll('a[href^="/"]').forEach(link => {
+                linkObserver.observe(link);
+            });
+        }
+    </script>
+</body>
+</html>

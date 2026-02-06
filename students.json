@@ -1,0 +1,324 @@
+{
+  "students": [
+    {
+      "id": 1,
+      "name": "Alex Chen",
+      "age": 20,
+      "major": "Computer Science",
+      "year": "Sophomore",
+      "bio": "Night owl coder who loves gaming and anime. Looking for a chill roommate who doesn't mind keyboard clicking at 2am! \ud83c\udfae",
+      "avatar": "\ud83e\uddd1\u200d\ud83d\udcbb",
+      "sleep_schedule": "Night Owl",
+      "cleanliness": 3,
+      "noise_tolerance": 4,
+      "hobbies": [
+        "Gaming",
+        "Anime",
+        "Programming",
+        "Music"
+      ],
+      "gaming_preferences": [
+        "FPS",
+        "RPG",
+        "Strategy"
+      ],
+      "study_habits": "Late Night Cramming",
+      "looking_for": [
+        "Roommate",
+        "Gaming Buddy",
+        "Study Partner"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Jordan Williams",
+      "age": 19,
+      "major": "Biology",
+      "year": "Freshman",
+      "bio": "Early bird who hits the gym at 6am! \ud83d\udcaa Pre-med student looking for a quiet study partner and gym buddy.",
+      "avatar": "\ud83c\udfcb\ufe0f",
+      "sleep_schedule": "Early Bird",
+      "cleanliness": 5,
+      "noise_tolerance": 2,
+      "hobbies": [
+        "Fitness",
+        "Reading",
+        "Cooking",
+        "Hiking"
+      ],
+      "gaming_preferences": [],
+      "study_habits": "Morning Study Sessions",
+      "looking_for": [
+        "Roommate",
+        "Gym Partner",
+        "Study Partner"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Sam Rivera",
+      "age": 21,
+      "major": "Music",
+      "year": "Junior",
+      "bio": "Musician and producer. Always have headphones on! Looking for someone who appreciates good vibes \ud83c\udfb5",
+      "avatar": "\ud83c\udfb8",
+      "sleep_schedule": "Night Owl",
+      "cleanliness": 3,
+      "noise_tolerance": 5,
+      "hobbies": [
+        "Music",
+        "Gaming",
+        "Movies",
+        "Art"
+      ],
+      "gaming_preferences": [
+        "Rhythm",
+        "Indie"
+      ],
+      "study_habits": "Flexible",
+      "looking_for": [
+        "Roommate",
+        "Gaming Buddy",
+        "Shared Interests"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Taylor Kim",
+      "age": 20,
+      "major": "International Business",
+      "year": "Sophomore",
+      "bio": "Bilingual (Korean/English) looking for language exchange partners! Also need a carpool buddy to campus \ud83d\ude97",
+      "avatar": "\ud83c\udf0f",
+      "sleep_schedule": "Normal",
+      "cleanliness": 4,
+      "noise_tolerance": 3,
+      "hobbies": [
+        "Languages",
+        "Travel",
+        "Photography",
+        "Cooking"
+      ],
+      "gaming_preferences": [
+        "Mobile",
+        "Casual"
+      ],
+      "study_habits": "Library Focused",
+      "looking_for": [
+        "Language Exchange",
+        "Carpooling",
+        "Study Partner"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Morgan Davis",
+      "age": 22,
+      "major": "Psychology",
+      "year": "Senior",
+      "bio": "Neat freak and coffee addict \u2615 Quiet studier who loves deep conversations. Cat person!",
+      "avatar": "\ud83d\udcda",
+      "sleep_schedule": "Normal",
+      "cleanliness": 5,
+      "noise_tolerance": 2,
+      "hobbies": [
+        "Reading",
+        "Coffee",
+        "Podcasts",
+        "Yoga"
+      ],
+      "gaming_preferences": [],
+      "study_habits": "Morning Study Sessions",
+      "looking_for": [
+        "Roommate",
+        "Study Partner"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Casey Thompson",
+      "age": 19,
+      "major": "Game Design",
+      "year": "Freshman",
+      "bio": "Competitive esports player! Diamond in Valorant, looking for a gaming squad \ud83c\udfaf Also into board games!",
+      "avatar": "\ud83c\udfae",
+      "sleep_schedule": "Night Owl",
+      "cleanliness": 2,
+      "noise_tolerance": 5,
+      "hobbies": [
+        "Gaming",
+        "Board Games",
+        "Streaming",
+        "Anime"
+      ],
+      "gaming_preferences": [
+        "FPS",
+        "MOBA",
+        "Battle Royale"
+      ],
+      "study_habits": "Late Night Cramming",
+      "looking_for": [
+        "Gaming Buddy",
+        "Roommate",
+        "Shared Interests"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Riley Martinez",
+      "age": 20,
+      "major": "Engineering",
+      "year": "Sophomore",
+      "bio": "Build things, break things, repeat \ud83d\udd27 Looking for a study group for those brutal calc classes!",
+      "avatar": "\u2699\ufe0f",
+      "sleep_schedule": "Normal",
+      "cleanliness": 3,
+      "noise_tolerance": 3,
+      "hobbies": [
+        "DIY",
+        "Gaming",
+        "3D Printing",
+        "Robotics"
+      ],
+      "gaming_preferences": [
+        "Strategy",
+        "Simulation",
+        "Puzzle"
+      ],
+      "study_habits": "Group Study",
+      "looking_for": [
+        "Study Partner",
+        "Roommate",
+        "Shared Interests"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Avery Johnson",
+      "age": 21,
+      "major": "Nursing",
+      "year": "Junior",
+      "bio": "Clinical rotations have me on weird schedules \ud83c\udfe5 Need a flexible roommate who understands chaos!",
+      "avatar": "\ud83d\udc69\u200d\u2695\ufe0f",
+      "sleep_schedule": "Varies",
+      "cleanliness": 4,
+      "noise_tolerance": 4,
+      "hobbies": [
+        "Fitness",
+        "Cooking",
+        "Netflix",
+        "Hiking"
+      ],
+      "gaming_preferences": [
+        "Casual",
+        "Mobile"
+      ],
+      "study_habits": "Flexible",
+      "looking_for": [
+        "Roommate",
+        "Gym Partner",
+        "Study Partner"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Jamie Lee",
+      "age": 19,
+      "major": "Art & Design",
+      "year": "Freshman",
+      "bio": "Creative chaos is my aesthetic \ud83c\udfa8 Night owl artist who needs someone who won't judge my 3am painting sessions",
+      "avatar": "\ud83c\udfa8",
+      "sleep_schedule": "Night Owl",
+      "cleanliness": 2,
+      "noise_tolerance": 4,
+      "hobbies": [
+        "Art",
+        "Music",
+        "Photography",
+        "Anime"
+      ],
+      "gaming_preferences": [
+        "Indie",
+        "Puzzle",
+        "Simulation"
+      ],
+      "study_habits": "Late Night Cramming",
+      "looking_for": [
+        "Roommate",
+        "Shared Interests"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Drew Parker",
+      "age": 20,
+      "major": "Kinesiology",
+      "year": "Sophomore",
+      "bio": "Gym is my second home! 5am workout crew? Also commute from downtown, looking for carpool partners \ud83d\ude97",
+      "avatar": "\ud83d\udcaa",
+      "sleep_schedule": "Early Bird",
+      "cleanliness": 4,
+      "noise_tolerance": 3,
+      "hobbies": [
+        "Fitness",
+        "Sports",
+        "Nutrition",
+        "Hiking"
+      ],
+      "gaming_preferences": [
+        "Sports",
+        "Racing"
+      ],
+      "study_habits": "Morning Study Sessions",
+      "looking_for": [
+        "Gym Partner",
+        "Carpooling",
+        "Roommate"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Amir reza Shiri",
+      "age": 20,
+      "major": "cs",
+      "year": "Freshman",
+      "bio": "",
+      "avatar": "\ud83d\udc64",
+      "sleep_schedule": "Normal",
+      "cleanliness": 3,
+      "noise_tolerance": 3,
+      "hobbies": [
+        "Gaming"
+      ],
+      "gaming_preferences": [],
+      "study_habits": "Flexible",
+      "looking_for": [],
+      "state": "Nebraska",
+      "city": "lincoln",
+      "zip_code": "68504"
+    },
+    {
+      "id": 12,
+      "name": "John smith Delmar",
+      "age": 20,
+      "major": "Doctor",
+      "year": "Freshman",
+      "bio": "",
+      "avatar": "\ud83d\udc64",
+      "sleep_schedule": "Normal",
+      "cleanliness": 2,
+      "noise_tolerance": 3,
+      "hobbies": [
+        "Fitness"
+      ],
+      "gaming_preferences": [],
+      "study_habits": "Flexible",
+      "looking_for": [
+        "Roommate"
+      ],
+      "state": "Nebraska",
+      "city": "Lincoln",
+      "zip_code": "68504"
+    }
+  ]
+}

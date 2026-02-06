@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="panel">
+    <div class="offline-page-content">
+        <div class="offline-icon-large">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 1l22 22"/>
+                <path d="M16.72 11.06A10.94 10.94 0 0119 12.55"/>
+                <path d="M5 12.55a10.94 10.94 0 015.17-2.39"/>
+                <path d="M10.71 5.05A16 16 0 0122.58 9"/>
+                <path d="M1.42 9a15.91 15.91 0 014.7-2.88"/>
+                <path d="M8.53 16.11a6 6 0 016.95 0"/>
+                <circle cx="12" cy="20" r="1"/>
+            </svg>
+        </div>
+        <h1 class="offline-title">You're Offline</h1>
+        <p class="offline-text">
+            It looks like you've lost your internet connection. 
+            Don't worry - some features may still be available.
+        </p>
+        <div class="offline-tips">
+            <h3>While you wait:</h3>
+            <ul>
+                <li>Check your WiFi or mobile data connection</li>
+                <li>Try moving to an area with better signal</li>
+                <li>Wait a moment and try again</li>
+            </ul>
+        </div>
+        <div class="offline-actions">
+            <button onclick="location.reload()" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+                </svg>
+                Try Again
+            </button>
+            <a href="/" class="btn btn-secondary">Go to Home</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.offline-page-content {
+    text-align: center;
+    padding: 40px 20px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.offline-icon-large {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+}
+
+.offline-icon-large svg {
+    stroke: var(--accent);
+}
+
+.offline-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 12px;
+}
+
+.offline-text {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.offline-tips {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: left;
+    margin-bottom: 24px;
+}
+
+.offline-tips h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 12px;
+}
+
+.offline-tips ul {
+    list-style: none;
+    padding: 0;
+}
+
+.offline-tips li {
+    padding: 8px 0;
+    padding-left: 24px;
+    position: relative;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.offline-tips li::before {
+    content: "•";
+    position: absolute;
+    left: 8px;
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.offline-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.offline-actions .btn {
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 480px) {
+    .offline-page-content {
+        padding: 24px 16px;
+    }
+    
+    .offline-icon-large {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .offline-icon-large svg {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .offline-title {
+        font-size: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

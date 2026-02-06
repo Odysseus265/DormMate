@@ -1,0 +1,288 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="panel panel-left">
+    <h2 class="panel-title">1. Pick your profile</h2>
+    {% if not student_profiles %}
+        <p class="error-msg">students.json is missing or empty.</p>
+    {% else %}
+        <form method="post" class="profile-form">
+            <label for="user_index" class="field-label">Who are you?</label>
+            <select name="user_index" id="user_index" class="select-input">
+                {% for student in student_profiles %}
+                    <option value="{{ loop.index0 }}" {% if selected_student_index == loop.index0 %}selected{% endif %}>
+                        {{ student.name }} – {{ student.major }} – {{ student.year }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="primary-btn">Find My Matches</button>
+            <p class="hint-text">Python does the matching; you make the moves.</p>
+        </form>
+
+        {% if match_results and match_results|length > 0 %}
+        <div class="view-toggle">
+            <span class="toggle-label">View mode:</span>
+            <button type="button" class="toggle-btn active" data-view="grid" onclick="setView('grid')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Grid</button>
+            <button type="button" class="toggle-btn" data-view="swipe" onclick="setView('swipe')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg> Swipe</button>
+        </div>
+        {% endif %}
+    {% endif %}
+</section>
+
+<section class="panel panel-right">
+    <h2 class="panel-title">2. Your best matches</h2>
+
+    {% if match_results and match_results|length > 0 %}
+        <!-- GRID VIEW (default) -->
+        <div class="matches-grid" id="gridView">
+            {% for result in match_results %}
+                <article class="match-card" style="--score: {{ result.score }};">
+                    <header class="match-header">
+                        <div class="match-person">
+                            <div class="match-avatar">{{ result.profile.name[0] }}</div>
+                            <div class="match-text">
+                                <h3 class="match-name">{{ result.profile.name }}</h3>
+                                <p class="match-meta">{{ result.profile.major }} · {{ result.profile.year }}</p>
+                            </div>
+                        </div>
+                        <div class="match-score">{{ result.score }}%</div>
+                    </header>
+
+                    <div class="match-score-track">
+                        <div class="match-score-fill"></div>
+                    </div>
+
+                    <div class="match-body">
+                        <div class="pill-row">
+                            {% if result.profile.sleep_schedule %}
+                                <span class="pill">Sleep: {{ result.profile.sleep_schedule }}</span>
+                            {% endif %}
+                            {% if result.profile.study_habits %}
+                                <span class="pill">Study: {{ result.profile.study_habits }}</span>
+                            {% endif %}
+                        </div>
+
+                        {% if result.traits %}
+                            <ul class="traits-list">
+                                {% for trait in result.traits %}
+                                    <li>{{ trait }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        {% if result.conflicts %}
+                            <details class="conflicts">
+                                <summary>Potential conflicts</summary>
+                                <ul>
+                                    {% for conflict in result.conflicts %}
+                                        <li>{{ conflict }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </details>
+                        {% endif %}
+
+                        <a href="{{ url_for('chat', other_id=result.profile.id) }}?user_id={{ student_profiles[selected_student_index].id }}" class="message-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Message {{ result.profile.name.split()[0] }}
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        <!-- SWIPE VIEW (Tinder-style) -->
+        <div class="swipe-container" id="swipeView" style="display: none;">
+            <div class="swipe-cards" id="swipeCards">
+                {% for result in match_results|reverse %}
+                <div class="swipe-card" data-id="{{ result.profile.id }}" data-user-id="{{ student_profiles[selected_student_index].id }}">
+                    <div class="swipe-card-inner">
+                        <div class="swipe-avatar-large">{{ result.profile.name[0] }}</div>
+                        <h2 class="swipe-name">{{ result.profile.name }}</h2>
+                        <p class="swipe-meta">{{ result.profile.major }} · {{ result.profile.year }}</p>
+                        
+                        <div class="swipe-score-badge">{{ result.score }}% Match</div>
+                        
+                        <p class="swipe-bio">{{ result.profile.bio }}</p>
+                        
+                        <div class="swipe-pills">
+                            {% if result.profile.sleep_schedule %}
+                            <span class="pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg> {{ result.profile.sleep_schedule }}</span>
+                            {% endif %}
+                            {% if result.profile.study_habits %}
+                            <span class="pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg> {{ result.profile.study_habits }}</span>
+                            {% endif %}
+                            {% for hobby in result.profile.hobbies[:3] %}
+                                <span class="pill">{{ hobby }}</span>
+                            {% endfor %}
+                        </div>
+
+                        {% if result.traits %}
+                        <div class="swipe-traits">
+                            {% for trait in result.traits[:3] %}
+                                <span class="trait-item">{{ trait }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="swipe-indicator swipe-left-indicator"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+                    <div class="swipe-indicator swipe-right-indicator"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="swipe-buttons">
+                <button type="button" class="swipe-btn swipe-btn-pass" onclick="swipeCard('left')">
+                    <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+                    <small>Pass</small>
+                </button>
+                <button type="button" class="swipe-btn swipe-btn-like" onclick="swipeCard('right')">
+                    <span><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></span>
+                    <small>Like</small>
+                </button>
+            </div>
+
+            <div class="swipe-empty" id="swipeEmpty" style="display: none;">
+                <div class="swipe-empty-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></div>
+                <h3>You've seen everyone!</h3>
+                <p>Check your messages to connect with people you liked.</p>
+                <a href="{{ url_for('messages') }}?user_id={{ student_profiles[selected_student_index].id }}" class="primary-btn">View Messages</a>
+            </div>
+        </div>
+    {% else %}
+        <p class="empty-state">Choose your profile on the left to see your top matches.</p>
+    {% endif %}
+</section>
+
+<script>
+// View toggle
+function setView(view) {
+    const gridView = document.getElementById('gridView');
+    const swipeView = document.getElementById('swipeView');
+    const buttons = document.querySelectorAll('.toggle-btn');
+    
+    buttons.forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`[data-view="${view}"]`).classList.add('active');
+    
+    if (view === 'grid') {
+        gridView.style.display = 'grid';
+        swipeView.style.display = 'none';
+    } else {
+        gridView.style.display = 'none';
+        swipeView.style.display = 'flex';
+    }
+}
+
+// Swipe functionality
+let startX = 0;
+let currentX = 0;
+let isDragging = false;
+
+function getTopCard() {
+    const cards = document.querySelectorAll('.swipe-card:not(.swiped)');
+    return cards.length > 0 ? cards[cards.length - 1] : null;
+}
+
+function swipeCard(direction) {
+    const card = getTopCard();
+    if (!card) return;
+    
+    const profileId = card.dataset.id;
+    const userId = card.dataset.userId;
+    
+    card.classList.add('swiped', direction === 'left' ? 'swipe-left' : 'swipe-right');
+    
+    // If liked, could redirect to chat
+    if (direction === 'right') {
+        // Optional: auto-open chat after liking
+        console.log('Liked profile:', profileId);
+    }
+    
+    setTimeout(() => {
+        card.style.display = 'none';
+        checkEmpty();
+    }, 300);
+}
+
+function checkEmpty() {
+    const remaining = document.querySelectorAll('.swipe-card:not(.swiped)');
+    if (remaining.length === 0) {
+        document.getElementById('swipeCards').style.display = 'none';
+        document.querySelector('.swipe-buttons').style.display = 'none';
+        document.getElementById('swipeEmpty').style.display = 'flex';
+    }
+}
+
+// Touch/mouse drag support
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('swipeCards');
+    if (!container) return;
+    
+    container.addEventListener('mousedown', startDrag);
+    container.addEventListener('touchstart', startDrag, {passive: true});
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('touchmove', drag, {passive: true});
+    document.addEventListener('mouseup', endDrag);
+    document.addEventListener('touchend', endDrag);
+    
+    function startDrag(e) {
+        const card = getTopCard();
+        if (!card) return;
+        isDragging = true;
+        startX = e.type === 'mousedown' ? e.clientX : e.touches[0].clientX;
+        card.style.transition = 'none';
+    }
+    
+    function drag(e) {
+        if (!isDragging) return;
+        const card = getTopCard();
+        if (!card) return;
+        
+        currentX = e.type === 'mousemove' ? e.clientX : e.touches[0].clientX;
+        const diff = currentX - startX;
+        const rotation = diff * 0.1;
+        
+        card.style.transform = `translateX(${diff}px) rotate(${rotation}deg)`;
+        
+        // Show indicators
+        const leftIndicator = card.querySelector('.swipe-left-indicator');
+        const rightIndicator = card.querySelector('.swipe-right-indicator');
+        
+        if (diff < -50) {
+            leftIndicator.style.opacity = Math.min(1, Math.abs(diff) / 100);
+            rightIndicator.style.opacity = 0;
+        } else if (diff > 50) {
+            rightIndicator.style.opacity = Math.min(1, diff / 100);
+            leftIndicator.style.opacity = 0;
+        } else {
+            leftIndicator.style.opacity = 0;
+            rightIndicator.style.opacity = 0;
+        }
+    }
+    
+    function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        
+        const card = getTopCard();
+        if (!card) return;
+        
+        const diff = currentX - startX;
+        card.style.transition = 'transform 0.3s ease';
+        
+        if (diff < -100) {
+            swipeCard('left');
+        } else if (diff > 100) {
+            swipeCard('right');
+        } else {
+            card.style.transform = '';
+            card.querySelector('.swipe-left-indicator').style.opacity = 0;
+            card.querySelector('.swipe-right-indicator').style.opacity = 0;
+        }
+        
+        startX = 0;
+        currentX = 0;
+    }
+});
+</script>
+{% endblock %}

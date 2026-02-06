@@ -1,0 +1,97 @@
+{% extends "layout.html" %}
+
+{% block title %}Saved Profiles - DormMate{% endblock %}
+
+{% block content %}
+<div class="saved-page">
+    <!-- Header -->
+    <div class="page-header-fancy">
+        <div class="header-content">
+            <div class="header-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div>
+            <div class="header-text">
+                <h1>Saved Profiles</h1>
+                <p>People you're interested in connecting with</p>
+            </div>
+        </div>
+        <div class="header-decoration">
+            <div class="deco-circle deco-1"></div>
+            <div class="deco-circle deco-2"></div>
+        </div>
+    </div>
+
+    {% if saved %}
+    <div class="saved-stats-bar">
+        <div class="saved-stat">
+            <span class="saved-stat-number">{{ saved|length }}</span>
+            <span class="saved-stat-label">Saved Profiles</span>
+        </div>
+    </div>
+
+    <div class="saved-cards-grid">
+        {% for item in saved %}
+        <article class="saved-profile-card">
+            <div class="saved-card-top">
+                <a href="{{ url_for('view_user', user_id=item.profile.id) }}" class="saved-profile-link">
+                    <div class="saved-avatar-wrapper">
+                        <div class="saved-avatar">{{ item.profile.avatar if item.profile.avatar else item.profile.name[0] }}</div>
+                    </div>
+                    <div class="saved-profile-info">
+                        <h3 class="saved-name">{{ item.profile.name }}</h3>
+                        <p class="saved-details">{{ item.profile.major }} • {{ item.profile.year }}</p>
+                    </div>
+                </a>
+                <div class="saved-match-indicator {% if item.score >= 80 %}excellent{% elif item.score >= 60 %}good{% else %}fair{% endif %}">
+                    <span class="match-number">{{ item.score }}%</span>
+                    <span class="match-text">match</span>
+                </div>
+            </div>
+            <div class="saved-card-actions">
+                <button class="remove-saved-btn" onclick="removeSaved({{ item.profile.id }}, this)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg> Remove
+                </button>
+                <a href="{{ url_for('chat', other_id=item.profile.id) }}" class="message-saved-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Message
+                </a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state-modern large">
+        <div class="empty-illustration-wrapper">
+            <div class="empty-heart-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            </div>
+            <div class="empty-circles">
+                <div class="ec ec-1"></div>
+                <div class="ec ec-2"></div>
+                <div class="ec ec-3"></div>
+            </div>
+        </div>
+        <h3>No saved profiles yet</h3>
+        <p>When you find someone interesting, save their profile to keep track of them here</p>
+        <a href="{{ url_for('discover') }}" class="empty-action-btn large">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg> Discover People
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function removeSaved(userId, btn) {
+    fetch('/like/' + userId, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (!data.liked) {
+            const card = btn.closest('.saved-profile-card');
+            card.style.transform = 'scale(0.9)';
+            card.style.opacity = '0';
+            setTimeout(() => card.remove(), 200);
+        }
+    });
+}
+</script>
+{% endblock %}

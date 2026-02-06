@@ -1,0 +1,118 @@
+{
+  "messages": [
+    {
+      "sender_id": 1,
+      "recipient_id": 3,
+      "text": "hello",
+      "time": "04:47 PM",
+      "read": true
+    },
+    {
+      "sender_id": 3,
+      "recipient_id": 1,
+      "text": "hello how are you doing",
+      "time": "04:53 PM",
+      "read": false
+    },
+    {
+      "sender_id": 11,
+      "recipient_id": 7,
+      "text": "hello",
+      "time": "11:01 PM",
+      "date": "2026-01-19",
+      "read": false
+    },
+    {
+      "sender_id": 11,
+      "recipient_id": 7,
+      "text": "hello",
+      "time": "11:23 PM",
+      "date": "2026-01-19",
+      "read": false
+    },
+    {
+      "id": "acac43d8664c",
+      "sender_id": 12,
+      "recipient_id": 11,
+      "text": "Hello",
+      "time": "04:18 PM",
+      "date": "2026-01-22",
+      "read": true,
+      "reactions": [
+        {
+          "user_id": 12,
+          "emoji": "\ud83d\ude22"
+        }
+      ]
+    },
+    {
+      "id": "89459bd2e838",
+      "sender_id": 12,
+      "recipient_id": 11,
+      "text": "Hello",
+      "time": "04:21 PM",
+      "date": "2026-01-22",
+      "read": true,
+      "reactions": [
+        {
+          "user_id": 12,
+          "emoji": "\u2764\ufe0f"
+        }
+      ]
+    },
+    {
+      "id": "ae4089091cb3",
+      "sender_id": 11,
+      "recipient_id": 12,
+      "text": "how are you",
+      "time": "04:26 PM",
+      "date": "2026-01-22",
+      "read": true,
+      "reactions": []
+    },
+    {
+      "id": "fefdf3391e05",
+      "sender_id": 12,
+      "recipient_id": 11,
+      "text": "I\u2019m doing good",
+      "time": "04:29 PM",
+      "date": "2026-01-22",
+      "read": true,
+      "reactions": []
+    },
+    {
+      "id": "25cb3cc21668",
+      "sender_id": 11,
+      "recipient_id": 12,
+      "text": "hello",
+      "time": "05:42 PM",
+      "date": "2026-01-22",
+      "read": true,
+      "reactions": []
+    },
+    {
+      "id": "d5294c89567e",
+      "sender_id": 11,
+      "recipient_id": 12,
+      "text": "hello",
+      "time": "05:43 PM",
+      "date": "2026-01-22",
+      "read": true,
+      "reactions": []
+    },
+    {
+      "id": "e7389f33612e",
+      "sender_id": 12,
+      "recipient_id": 11,
+      "text": "",
+      "time": "05:54 PM",
+      "date": "2026-01-22",
+      "read": true,
+      "reactions": [],
+      "attachment": "msg_12_11_8623366c.jpeg",
+      "attachment_type": "image",
+      "attachment_name": "IMG_2281.jpeg"
+    }
+  ],
+  "conversations": []
+}

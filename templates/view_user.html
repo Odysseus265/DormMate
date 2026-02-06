@@ -1,0 +1,185 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ profile.name }} - DormMate{% endblock %}
+
+{% block content %}
+<div class="user-profile-layout">
+    <div class="user-profile-main">
+        <!-- Profile Header -->
+        <div class="user-profile-header">
+            {% if profile.profile_photo %}
+            <img src="{{ url_for('static', filename='uploads/' + profile.profile_photo) }}" alt="{{ profile.name }}" class="user-profile-avatar user-profile-avatar-img">
+            {% else %}
+            <div class="user-profile-avatar">{{ profile.avatar if profile.avatar else profile.name[0] }}</div>
+            {% endif %}
+            <div class="user-profile-info">
+                <h1 class="user-profile-name">{{ profile.name }}</h1>
+                <p class="user-profile-meta">{{ profile.major }} - {{ profile.year }}</p>
+                <div class="user-profile-stats">
+                    <span class="user-stat">
+                        <strong>{{ liked_by_count }}</strong> interested
+                    </span>
+                    <span class="user-stat">
+                        <strong>{{ connections_count }}</strong> connections
+                    </span>
+                </div>
+            </div>
+            {% if match_score is not none %}
+            <div class="match-score-large {% if match_score >= 80 %}high{% elif match_score >= 60 %}medium{% else %}low{% endif %}">
+                <span class="score-number">{{ match_score }}%</span>
+                <span class="score-label">Match</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Actions -->
+        {% if current_user and current_user.id != profile.id and not current_user.is_admin %}
+        <div class="user-profile-actions">
+            <button class="action-btn like-action {% if is_liked %}liked{% endif %}" onclick="toggleLike({{ profile.id }}, this)">
+                <span class="action-icon">{% if is_liked %}<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>{% else %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>{% endif %}</span>
+                <span class="action-text">{% if is_liked %}Saved{% else %}Save Profile{% endif %}</span>
+            </button>
+            
+            {% if connection_status == 'connected' %}
+            <span class="connection-status connected"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> Connected</span>
+            {% elif connection_status == 'pending' and connection_direction == 'sent' %}
+            <span class="connection-status pending"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Request Sent</span>
+            {% elif connection_status == 'pending' and connection_direction == 'received' %}
+            <form action="{{ url_for('respond_to_connection', other_id=profile.id, action='accept') }}" method="POST" style="display:inline;">
+                <button type="submit" class="action-btn accept-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Accept Request</button>
+            </form>
+            <form action="{{ url_for('respond_to_connection', other_id=profile.id, action='decline') }}" method="POST" style="display:inline;">
+                <button type="submit" class="action-btn decline-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Decline</button>
+            </form>
+            {% else %}
+            <form action="{{ url_for('connect_user', target_id=profile.id) }}" method="POST" style="display:inline;">
+                <button type="submit" class="action-btn connect-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg> Connect</button>
+            </form>
+            {% endif %}
+            
+            {% if connection_status == 'connected' %}
+            <a href="{{ url_for('chat', other_id=profile.id) }}" class="action-btn message-action">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Message
+            </a>
+            {% elif connection_status == 'pending' %}
+            <span class="action-btn message-disabled" title="Connect first to message">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Message
+            </span>
+            {% else %}
+            <span class="action-btn message-disabled" title="Connect first to message">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Message
+            </span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Bio -->
+        {% if profile.bio %}
+        <div class="user-section">
+            <h2>About</h2>
+            <p class="user-bio">{{ profile.bio }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Details Grid -->
+        <div class="user-details-grid">
+            <div class="detail-card">
+                <span class="detail-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></span>
+                <div class="detail-content">
+                    <span class="detail-label">Sleep Schedule</span>
+                    <span class="detail-value">{{ profile.sleep_schedule }}</span>
+                </div>
+            </div>
+            <div class="detail-card">
+                <span class="detail-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-8a2 2 0 00-2-2H6a2 2 0 00-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M4 11V8a2 2 0 012-2h12a2 2 0 012 2v3"/></svg></span>
+                <div class="detail-content">
+                    <span class="detail-label">Cleanliness</span>
+                    <span class="detail-value">{{ profile.cleanliness }}/5</span>
+                </div>
+            </div>
+            <div class="detail-card">
+                <span class="detail-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></span>
+                <div class="detail-content">
+                    <span class="detail-label">Noise Tolerance</span>
+                    <span class="detail-value">{{ profile.noise_tolerance }}/5</span>
+                </div>
+            </div>
+            <div class="detail-card">
+                <span class="detail-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>
+                <div class="detail-content">
+                    <span class="detail-label">Study Habits</span>
+                    <span class="detail-value">{{ profile.study_habits }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hobbies -->
+        {% if profile.hobbies %}
+        <div class="user-section">
+            <h2>Hobbies & Interests</h2>
+            <div class="pills-grid">
+                {% for hobby in profile.hobbies %}
+                <span class="pill hobby-pill">{{ hobby }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Looking For -->
+        {% if profile.looking_for %}
+        <div class="user-section">
+            <h2>Looking For</h2>
+            <div class="pills-grid">
+                {% for item in profile.looking_for %}
+                <span class="pill looking-pill">{{ item }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="user-profile-sidebar">
+        <div class="sidebar-card">
+            <h3>Quick Actions</h3>
+            <a href="{{ url_for('discover') }}" class="sidebar-action">← Back to Discover</a>
+            <a href="{{ url_for('match') }}" class="sidebar-action">Find More Matches</a>
+            <a href="{{ url_for('messages') }}" class="sidebar-action">View Messages</a>
+        </div>
+        
+        {% if match_score is not none %}
+        <div class="sidebar-card compatibility-card">
+            <h3>Compatibility Breakdown</h3>
+            <div class="compat-item">
+                <span>Overall Match</span>
+                <div class="compat-bar">
+                    <div class="compat-fill" style="width: {{ match_score }}%"></div>
+                </div>
+                <span>{{ match_score }}%</span>
+            </div>
+        </div>
+        {% endif %}
+    </aside>
+</div>
+
+<script>
+function toggleLike(userId, btn) {
+    fetch('/like/' + userId, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.liked) {
+            btn.classList.add('liked');
+            btn.querySelector('.action-icon').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>';
+            btn.querySelector('.action-text').textContent = 'Saved';
+        } else {
+            btn.classList.remove('liked');
+            btn.querySelector('.action-icon').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>';
+            btn.querySelector('.action-text').textContent = 'Save Profile';
+        }
+    });
+}
+</script>
+{% endblock %}

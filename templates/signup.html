@@ -1,0 +1,196 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="auth-layout auth-layout-wide">
+    <div class="auth-panel auth-panel-wide auth-card-premium">
+        <div class="auth-header-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="8.5" cy="7" r="4"/>
+                <line x1="20" y1="8" x2="20" y2="14"/>
+                <line x1="23" y1="11" x2="17" y2="11"/>
+            </svg>
+        </div>
+        <h2 class="panel-title">Create Your Account</h2>
+        <p class="auth-intro">Create your account to get started.</p>
+
+        {% if error %}
+            <div class="error-banner">
+                <svg class="error-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="post" class="auth-form signup-form">
+            <div class="form-grid">
+                <div class="form-column">
+                    <div class="form-section-mini">
+                        <h3 class="form-section-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            Basic Info
+                        </h3>
+                        
+                        <div class="input-group-grid">
+                            <div class="input-group">
+                                <label class="field-label" for="name">Full Name</label>
+                                <input id="name" name="name" type="text" class="text-input" placeholder="Your full name" value="{{ form_data.name }}" required />
+                            </div>
+
+                            <div class="input-group">
+                                <label class="field-label" for="email">Email</label>
+                                <input id="email" name="email" type="email" class="text-input" placeholder="you@example.edu" value="{{ form_data.email }}" required />
+                            </div>
+
+                            <div class="input-group">
+                                <label class="field-label" for="password">Password</label>
+                                <input id="password" name="password" type="password" class="text-input" placeholder="At least 6 characters" required minlength="6" />
+                            </div>
+
+                            <div class="input-group">
+                                <label class="field-label" for="major">Major</label>
+                                <input id="major" name="major" type="text" class="text-input" placeholder="e.g. Computer Science" value="{{ form_data.major }}" required />
+                            </div>
+
+                            <div class="input-group">
+                                <label class="field-label" for="year">Year</label>
+                                <select id="year" name="year" class="select-input" required>
+                                    <option value="">Select your year...</option>
+                                    <option value="Freshman" {% if form_data.year == 'Freshman' %}selected{% endif %}>Freshman</option>
+                                    <option value="Sophomore" {% if form_data.year == 'Sophomore' %}selected{% endif %}>Sophomore</option>
+                                    <option value="Junior" {% if form_data.year == 'Junior' %}selected{% endif %}>Junior</option>
+                                    <option value="Senior" {% if form_data.year == 'Senior' %}selected{% endif %}>Senior</option>
+                                    <option value="Graduate" {% if form_data.year == 'Graduate' %}selected{% endif %}>Graduate</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-top: 20px;">
+                            <label class="field-label" for="bio">Short Bio</label>
+                            <textarea id="bio" name="bio" class="text-input textarea-input" placeholder="Tell others about yourself..." rows="2">{{ form_data.bio }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-column">
+                    <div class="form-section-mini">
+                        <h3 class="form-section-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            Living Preferences
+                        </h3>
+
+                        <div class="input-group-grid">
+                            <div class="input-group">
+                                <label class="field-label" for="sleep_schedule">Sleep Schedule</label>
+                                <select id="sleep_schedule" name="sleep_schedule" class="select-input">
+                                    <option value="Normal" {% if form_data.sleep_schedule == 'Normal' %}selected{% endif %}>Normal</option>
+                                    <option value="Early Bird" {% if form_data.sleep_schedule == 'Early Bird' %}selected{% endif %}>Early Bird</option>
+                                    <option value="Night Owl" {% if form_data.sleep_schedule == 'Night Owl' %}selected{% endif %}>Night Owl</option>
+                                    <option value="Varies" {% if form_data.sleep_schedule == 'Varies' %}selected{% endif %}>Varies</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="field-label">Cleanliness (1-5)</label>
+                                <div class="rating-row">
+                                    {% for i in range(1, 6) %}
+                                    <label class="rating-option">
+                                        <input type="radio" name="cleanliness" value="{{ i }}" {% if form_data.cleanliness == i %}checked{% endif %} />
+                                        <span>{{ i }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="field-label">Noise Tolerance (1-5)</label>
+                                <div class="rating-row">
+                                    {% for i in range(1, 6) %}
+                                    <label class="rating-option">
+                                        <input type="radio" name="noise_tolerance" value="{{ i }}" {% if form_data.noise_tolerance == i %}checked{% endif %} />
+                                        <span>{{ i }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-top: 20px;">
+                            <label class="field-label">Hobbies</label>
+                            <div class="checkbox-grid">
+                                {% for hobby in ["Gaming", "Music", "Fitness", "Reading", "Cooking", "Art", "Programming", "Anime", "Sports", "Photography"] %}
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="hobbies" value="{{ hobby }}" {% if hobby in form_data.hobbies %}checked{% endif %} />
+                                    <span>{{ hobby }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="field-label">Looking for</label>
+                            <div class="checkbox-grid">
+                                {% for goal in ["Roommate", "Study Partner", "Gaming Buddy", "Gym Partner"] %}
+                                <label class="checkbox-option">
+                                    <input type="checkbox" name="looking_for" value="{{ goal }}" {% if goal in form_data.looking_for %}checked{% endif %} />
+                                    <span>{{ goal }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="location-section">
+                <h3 class="form-section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Your Location
+                </h3>
+                <p class="section-hint">Help us find roommates in your area</p>
+                
+                <div class="form-grid location-grid">
+                    <div class="input-group">
+                        <label class="field-label" for="state">State</label>
+                        <select id="state" name="state" class="select-input">
+                            <option value="">Select state (optional)...</option>
+                            {% for state in us_states %}
+                            <option value="{{ state }}" {% if form_data.state == state %}selected{% endif %}>{{ state }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="field-label" for="city">City</label>
+                        <input id="city" name="city" type="text" class="text-input" placeholder="Your city" value="{{ form_data.city }}" />
+                    </div>
+
+                    <div class="input-group">
+                        <label class="field-label" for="zip_code">ZIP Code</label>
+                        <input id="zip_code" name="zip_code" type="text" class="text-input" placeholder="12345" maxlength="10" value="{{ form_data.zip_code }}" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 24px;">
+                <button type="submit" class="primary-btn full-width">
+                    <span>Create Account</span>
+                    <svg class="btn-arrow-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="auth-divider">
+                <span>Already a member?</span>
+            </div>
+            
+            <a href="{{ url_for('login') }}" class="ghost-btn full-width">Log In</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

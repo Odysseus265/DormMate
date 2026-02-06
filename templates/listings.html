@@ -1,0 +1,224 @@
+{% extends "layout.html" %}
+
+{% block title %}Browse Listings - DormMate{% endblock %}
+
+{% block content %}
+<div class="listings-page-premium">
+    <!-- Hero Header -->
+    <div class="listings-hero">
+        <div class="hero-bg">
+            <div class="hero-glow glow-1"></div>
+            <div class="hero-glow glow-2"></div>
+            <div class="hero-grid"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                Housing Hub
+            </div>
+            <h1 class="hero-title">Find Your <span class="gradient-text">Perfect Place</span></h1>
+            <p class="hero-subtitle">Browse dorms, apartments, hotels & more — discover roommates in your area</p>
+            
+            <!-- Quick Stats -->
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="stat-num">{{ listings|length }}</span>
+                    <span class="stat-text">Listings</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="hero-stat">
+                    <span class="stat-num">{{ all_states|length }}</span>
+                    <span class="stat-text">States</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="hero-stat">
+                    <span class="stat-num">5</span>
+                    <span class="stat-text">Types</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <a href="{{ url_for('find_roommates_by_location') }}" class="action-card">
+            <div class="action-icon blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <div class="action-content">
+                <span class="action-title">Find Roommates</span>
+                <span class="action-desc">By location</span>
+            </div>
+            <svg class="action-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        {% if current_user %}
+        <a href="{{ url_for('create_listing_page') }}" class="action-card featured">
+            <div class="action-icon pink">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+            <div class="action-content">
+                <span class="action-title">List Property</span>
+                <span class="action-desc">Share your space</span>
+            </div>
+            <svg class="action-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="{{ url_for('my_listings') }}" class="action-card">
+            <div class="action-icon purple">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <div class="action-content">
+                <span class="action-title">My Listings</span>
+                <span class="action-desc">Manage yours</span>
+            </div>
+            <svg class="action-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="search-filters-card">
+        <div class="filters-header">
+            <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Filter Listings</h3>
+        </div>
+        <form method="get" class="filters-grid">
+            <div class="filter-group">
+                <label>State</label>
+                <select name="state" class="filter-select">
+                    <option value="">All States</option>
+                    {% for state in all_states %}
+                    <option value="{{ state }}" {% if filters.state == state %}selected{% endif %}>{{ state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>City</label>
+                <input type="text" name="city" class="filter-input" placeholder="Enter city..." value="{{ filters.city }}">
+            </div>
+            <div class="filter-group">
+                <label>ZIP Code</label>
+                <input type="text" name="zip" class="filter-input" placeholder="ZIP..." value="{{ filters.zip }}" maxlength="10">
+            </div>
+            <div class="filter-group">
+                <label>Type</label>
+                <select name="type" class="filter-select">
+                    <option value="">All Types</option>
+                    <option value="dorm" {% if filters.type == 'dorm' %}selected{% endif %}>🎓 Dorm</option>
+                    <option value="apartment" {% if filters.type == 'apartment' %}selected{% endif %}>🏢 Apartment</option>
+                    <option value="house" {% if filters.type == 'house' %}selected{% endif %}>🏠 House</option>
+                    <option value="hotel" {% if filters.type == 'hotel' %}selected{% endif %}>🏨 Hotel</option>
+                    <option value="inn" {% if filters.type == 'inn' %}selected{% endif %}>🛏️ Inn</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn-search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    Search
+                </button>
+                <a href="{{ url_for('listings_page') }}" class="btn-clear">Clear All</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-section">
+        <div class="results-header">
+            <div class="results-info">
+                <span class="results-count">{{ listings|length }}</span>
+                <span class="results-text">listing{% if listings|length != 1 %}s{% endif %} found</span>
+            </div>
+            <div class="view-toggle">
+                <button class="view-btn active" data-view="grid"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button>
+                <button class="view-btn" data-view="list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+            </div>
+        </div>
+
+        {% if listings %}
+        <div class="listings-grid-premium">
+            {% for listing in listings %}
+            <article class="listing-card-premium">
+                <!-- Card Image/Header -->
+                <div class="card-visual {{ listing.type }}">
+                    <div class="visual-pattern"></div>
+                    <div class="type-icon">
+                        {% if listing.type == 'dorm' %}
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                        {% elif listing.type == 'apartment' %}
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>
+                        {% elif listing.type == 'house' %}
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        {% elif listing.type == 'hotel' %}
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2z"/><path d="M8 6h8M8 10h8M8 14h8M8 18h8"/></svg>
+                        {% else %}
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 012 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>
+                        {% endif %}
+                    </div>
+                    <div class="card-badges">
+                        <span class="type-badge">{{ listing.type|capitalize }}</span>
+                        <span class="rooms-badge">{{ listing.rooms_available }} room{% if listing.rooms_available != 1 %}s{% endif %}</span>
+                    </div>
+                </div>
+                
+                <!-- Card Content -->
+                <div class="card-content">
+                    <a href="{{ url_for('view_listing', listing_id=listing.id) }}" class="card-link">
+                        <h3 class="card-title">{{ listing.name }}</h3>
+                    </a>
+                    <div class="card-location">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        {{ listing.city }}, {{ listing.state }} {{ listing.zip_code }}
+                    </div>
+                    <p class="card-description">{{ listing.description[:90] }}{% if listing.description|length > 90 %}...{% endif %}</p>
+                    
+                    {% if listing.price_range %}
+                    <div class="card-price">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                        {{ listing.price_range }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Card Footer -->
+                <div class="card-footer">
+                    {% if listing.amenities %}
+                    <div class="amenities-row">
+                        {% for amenity in listing.amenities[:2] %}
+                        <span class="amenity-chip">{{ amenity }}</span>
+                        {% endfor %}
+                        {% if listing.amenities|length > 2 %}
+                        <span class="amenity-more">+{{ listing.amenities|length - 2 }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    <a href="{{ url_for('view_listing', listing_id=listing.id) }}" class="view-btn-premium">
+                        View
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-visual">
+                <div class="empty-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </div>
+                <div class="empty-circles">
+                    <div class="circle c1"></div>
+                    <div class="circle c2"></div>
+                    <div class="circle c3"></div>
+                </div>
+            </div>
+            <h3>No listings found</h3>
+            <p>Try adjusting your filters or be the first to list a property in this area!</p>
+            {% if current_user %}
+            <a href="{{ url_for('create_listing_page') }}" class="btn-primary-glow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                List Your Property
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

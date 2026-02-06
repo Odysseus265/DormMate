@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+
+{% block title %}Terms of Service - DormMate{% endblock %}
+
+{% block content %}
+<div class="legal-page">
+    <div class="legal-header">
+        <h1>Terms of Service</h1>
+        <p class="legal-updated">Last updated: January 19, 2026</p>
+    </div>
+
+    <div class="legal-content">
+        <section class="legal-section">
+            <h2>1. Acceptance of Terms</h2>
+            <p>By accessing or using DormMate, you agree to be bound by these Terms of Service and our Privacy Policy. If you do not agree to these terms, please do not use our services.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>2. Eligibility</h2>
+            <p>DormMate is intended for use by students who are at least 18 years old. By using our platform, you represent that you:</p>
+            <ul>
+                <li>Are at least 18 years of age</li>
+                <li>Are currently enrolled or planning to enroll in an educational institution</li>
+                <li>Have the legal capacity to enter into these Terms</li>
+                <li>Will provide accurate and truthful information</li>
+            </ul>
+        </section>
+
+        <section class="legal-section">
+            <h2>3. Account Responsibilities</h2>
+            <p>When you create an account, you agree to:</p>
+            <ul>
+                <li>Provide accurate, current, and complete information</li>
+                <li>Maintain the security of your account credentials</li>
+                <li>Notify us immediately of any unauthorized access</li>
+                <li>Accept responsibility for all activities under your account</li>
+                <li>Not share your account with others</li>
+            </ul>
+        </section>
+
+        <section class="legal-section">
+            <h2>4. Acceptable Use</h2>
+            <p>You agree not to use DormMate to:</p>
+            <ul>
+                <li>Harass, threaten, or discriminate against other users</li>
+                <li>Post false, misleading, or fraudulent information</li>
+                <li>Impersonate another person or entity</li>
+                <li>Collect or store personal data about other users without consent</li>
+                <li>Send spam, solicitations, or promotional content</li>
+                <li>Upload malicious code or interfere with platform operations</li>
+                <li>Violate any applicable laws or regulations</li>
+            </ul>
+        </section>
+
+        <section class="legal-section">
+            <h2>5. User Content</h2>
+            <p>You retain ownership of content you post on DormMate. By posting content, you grant us a non-exclusive, worldwide, royalty-free license to use, display, and distribute your content in connection with operating the platform.</p>
+            <p>You are solely responsible for your content and must ensure it does not violate these Terms or any third-party rights.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>6. Matching Services</h2>
+            <p>DormMate provides roommate matching suggestions based on the preferences and information you provide. We do not guarantee:</p>
+            <ul>
+                <li>The accuracy of match compatibility scores</li>
+                <li>The truthfulness of other users' profiles</li>
+                <li>That you will find a suitable roommate</li>
+                <li>The safety or suitability of any housing arrangement</li>
+            </ul>
+            <p>You are responsible for conducting your own due diligence before entering into any roommate arrangement.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>7. Limitation of Liability</h2>
+            <p>DormMate is provided "as is" without warranties of any kind. To the maximum extent permitted by law, we disclaim all liability for:</p>
+            <ul>
+                <li>Any indirect, incidental, or consequential damages</li>
+                <li>Interactions between users on or off the platform</li>
+                <li>Disputes arising from roommate arrangements</li>
+                <li>Loss of data or service interruptions</li>
+            </ul>
+        </section>
+
+        <section class="legal-section">
+            <h2>8. Termination</h2>
+            <p>We reserve the right to suspend or terminate your account at any time for violations of these Terms or for any other reason at our discretion. You may also delete your account at any time through the settings page.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>9. Changes to Terms</h2>
+            <p>We may modify these Terms at any time. Continued use of DormMate after changes constitutes acceptance of the modified Terms. We encourage you to review these Terms periodically.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>10. Governing Law</h2>
+            <p>These Terms shall be governed by and construed in accordance with the laws of the United States, without regard to conflict of law principles.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>11. Contact</h2>
+            <p>For questions about these Terms, please contact us at:</p>
+            <p><strong>Email:</strong> legal@dormmate.com</p>
+        </section>
+    </div>
+
+    <div class="legal-footer">
+        <a href="{{ url_for('home') }}" class="ghost-btn">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}

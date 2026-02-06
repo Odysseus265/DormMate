@@ -1,0 +1,164 @@
+{% extends "layout.html" %}
+
+{% block title %}Contact Us - DormMate{% endblock %}
+
+{% block content %}
+<div class="contact-page">
+    <div class="contact-header">
+        <h1>Contact Us</h1>
+        <p>Have questions or feedback? We'd love to hear from you.</p>
+    </div>
+
+    <div class="contact-grid">
+        <div class="contact-info-section">
+            <div class="contact-card">
+                <div class="contact-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                        <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                </div>
+                <h3>Email</h3>
+                <p>For general inquiries</p>
+                <a href="mailto:support@dormmate.com" class="contact-link">support@dormmate.com</a>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <h3>Privacy Concerns</h3>
+                <p>Data and privacy questions</p>
+                <a href="mailto:privacy@dormmate.com" class="contact-link">privacy@dormmate.com</a>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <h3>Help & Support</h3>
+                <p>Technical issues and account help</p>
+                <a href="mailto:help@dormmate.com" class="contact-link">help@dormmate.com</a>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+                    </svg>
+                </div>
+                <h3>Feedback</h3>
+                <p>Suggestions and feature requests</p>
+                <a href="mailto:feedback@dormmate.com" class="contact-link">feedback@dormmate.com</a>
+            </div>
+        </div>
+
+        <div class="contact-form-section">
+            <div class="contact-form-card">
+                <h2>Send a Message</h2>
+                <p>Fill out the form below and we'll get back to you within 24-48 hours.</p>
+                
+                <form class="contact-form" onsubmit="handleContactSubmit(event)">
+                    <div class="form-group">
+                        <label for="contact-name">Name</label>
+                        <input type="text" id="contact-name" name="name" placeholder="Your name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact-email">Email</label>
+                        <input type="email" id="contact-email" name="email" placeholder="your@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact-subject">Subject</label>
+                        <select id="contact-subject" name="subject" required>
+                            <option value="">Select a topic</option>
+                            <option value="general">General Inquiry</option>
+                            <option value="support">Technical Support</option>
+                            <option value="account">Account Issues</option>
+                            <option value="feedback">Feedback & Suggestions</option>
+                            <option value="report">Report a Problem</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact-message">Message</label>
+                        <textarea id="contact-message" name="message" rows="5" placeholder="How can we help you?" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="primary-btn contact-submit">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                        Send Message
+                    </button>
+                </form>
+
+                <div class="contact-success" id="contactSuccess" style="display: none;">
+                    <div class="success-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <h3>Message Sent!</h3>
+                    <p>Thanks for reaching out. We'll get back to you soon.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="contact-faq">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-grid">
+            <div class="faq-item">
+                <h4>How does roommate matching work?</h4>
+                <p>Our algorithm analyzes your preferences, lifestyle habits, and interests to suggest compatible roommates with a compatibility score.</p>
+            </div>
+            <div class="faq-item">
+                <h4>Is DormMate free to use?</h4>
+                <p>Yes, DormMate is completely free for students. Create an account and start finding compatible roommates today.</p>
+            </div>
+            <div class="faq-item">
+                <h4>How do I delete my account?</h4>
+                <p>You can delete your account from the Settings page. All your data will be permanently removed within 30 days.</p>
+            </div>
+            <div class="faq-item">
+                <h4>Can I block another user?</h4>
+                <p>Yes, you can block users from their profile page. Blocked users won't be able to message you or see your profile.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="legal-footer">
+        <a href="{{ url_for('home') }}" class="ghost-btn">← Back to Home</a>
+    </div>
+</div>
+
+<script>
+function handleContactSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const successDiv = document.getElementById('contactSuccess');
+    
+    // Hide form and show success message
+    form.style.display = 'none';
+    successDiv.style.display = 'block';
+    
+    // Reset form after 3 seconds (for demo purposes)
+    setTimeout(() => {
+        form.reset();
+        form.style.display = 'block';
+        successDiv.style.display = 'none';
+    }, 5000);
+}
+</script>
+{% endblock %}
